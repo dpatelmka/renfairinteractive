@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FIRENZE · An Architectural Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0E0C09;
+  --ink-2:#2A2620;
+  --ink-3:#5F574C;
+  --ink-4:#8E867A;
+  --paper:#F4EFE2;
+  --paper-2:#EBE4D1;
+  --accent:#7A2A1C;
+  --gold:#9C7E22;
+  --rule:rgba(14,12,9,.12);
+  --rule-2:rgba(14,12,9,.06);
+  --glass-bg:rgba(255,253,247,0.55);
+  --glass-bg-strong:rgba(255,253,247,0.78);
+  --glass-border:rgba(255,255,255,0.55);
+  --glass-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 8px 28px rgba(14,12,9,.10), 0 2px 4px rgba(14,12,9,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:#D6CCB3;color:var(--ink);
+  -webkit-font-smoothing:antialiased;font-weight:400;
+  letter-spacing:-0.005em;line-height:1.5;
+}
+canvas{display:block;cursor:crosshair}
+body.locked canvas{cursor:none}
+
+.glass{
+  background:var(--glass-bg);
+  backdrop-filter:blur(24px) saturate(1.5);
+  -webkit-backdrop-filter:blur(24px) saturate(1.5);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow);
+  border-radius:14px;
+}
+
+.masthead{
+  position:fixed;top:18px;left:18px;right:18px;z-index:50;
+  display:flex;justify-content:space-between;align-items:flex-start;
+  pointer-events:none;transition:opacity .3s ease;
+}
+body.hide-hud .masthead,
+body.hide-hud .panel,
+body.hide-hud .compass,
+body.hide-hud .target-label,
+body.hide-hud .meta-strip,
+body.hide-hud .hint-pill{opacity:0;pointer-events:none}
+.masthead > *{pointer-events:auto}
+
+.title-block{padding:11px 18px 11px 14px;display:flex;align-items:center;gap:12px}
+.crest{
+  width:32px;height:32px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, #F2C766, #A88829 60%, #7A2A1C 100%);
+  border:1.5px solid rgba(255,255,255,0.6);flex:0 0 auto;
+  box-shadow:inset 0 -2px 4px rgba(0,0,0,.25), 0 2px 6px rgba(0,0,0,.15);
+  position:relative;
+}
+.crest::after{
+  content:"";position:absolute;inset:5px;border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 38%, transparent 30%, rgba(0,0,0,.25) 31%, transparent 38%),
+    radial-gradient(circle at 35% 64%, transparent 18%, rgba(0,0,0,.25) 19%, transparent 26%),
+    radial-gradient(circle at 65% 64%, transparent 18%, rgba(0,0,0,.25) 19%, transparent 26%),
+    radial-gradient(circle at 50% 78%, transparent 18%, rgba(0,0,0,.25) 19%, transparent 26%);
+}
+.title-block .text{display:flex;flex-direction:column;line-height:1.05}
+.imprint{
+  font-family:'JetBrains Mono',monospace;font-size:9px;
+  letter-spacing:0.24em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:500;
+}
+.title-block h1{
+  font-family:'Cormorant Garamond',serif;font-weight:500;font-size:22px;
+  letter-spacing:-0.012em;color:var(--ink);
+}
+.title-block h1 em{font-style:italic;color:var(--ink-2)}
+.title-block .subtitle{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:12.5px;color:var(--ink-3);
+}
+
+.controls-cluster{display:flex;gap:6px;align-items:center}
+.controls-row{display:flex;align-items:center;padding:5px;gap:3px;border-radius:13px}
+.chip{
+  padding:5px 11px;font-size:10.5px;font-weight:500;color:var(--ink-2);
+  display:flex;align-items:center;gap:5px;
+  font-family:'JetBrains Mono',monospace;letter-spacing:0.04em;
+  border-radius:9px;background:rgba(255,255,255,0.4);
+  border:1px solid rgba(255,255,255,0.3);
+}
+.chip b{color:var(--ink);font-weight:600;letter-spacing:0.08em}
+.btn{
+  background:rgba(255,255,255,0.55);
+  border:1px solid rgba(255,255,255,0.4);
+  padding:6px 12px;font-size:10.5px;font-weight:500;
+  color:var(--ink-2);cursor:pointer;
+  font-family:'Inter',sans-serif;letter-spacing:0.06em;text-transform:uppercase;
+  display:flex;align-items:center;gap:5px;
+  transition:all .15s ease;border-radius:9px;
+}
+.btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.active{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+
+.day-toggle{
+  width:42px;height:22px;
+  border:1px solid rgba(255,255,255,0.4);
+  background:linear-gradient(90deg,#F4E4C0,#E8C898);
+  position:relative;cursor:pointer;border-radius:11px;
+  transition:background .6s;flex:0 0 auto;
+}
+.day-toggle .knob{
+  position:absolute;top:1px;left:1px;width:18px;height:18px;
+  background:#FFFFFF;border-radius:50%;
+  box-shadow:0 1px 3px rgba(0,0,0,.25);
+  transition:left .35s cubic-bezier(.4,1.5,.5,1), background .35s ease;
+}
+body.night .day-toggle{background:linear-gradient(90deg,#262B40,#3D3252)}
+body.night .day-toggle .knob{left:21px;background:#F0EBDC}
+
+.compass{
+  position:fixed;top:26px;left:50%;transform:translateX(-50%);
+  width:42px;height:42px;z-index:35;pointer-events:none;
+  transition:opacity .3s ease;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+}
+.compass-needle{
+  position:absolute;width:1.5px;height:26px;
+  background:linear-gradient(180deg,var(--accent) 0%,var(--accent) 50%,var(--ink-3) 50%,var(--ink-3) 100%);
+  transform-origin:center;z-index:2;
+}
+.compass-cap{position:absolute;width:4px;height:4px;background:var(--ink);border-radius:50%;z-index:3}
+.compass span{
+  position:absolute;font-family:'Cormorant Garamond',serif;
+  font-weight:500;font-size:9.5px;color:var(--ink-2);font-style:italic;
+}
+.compass span.n{top:3px}.compass span.s{bottom:3px}
+.compass span.e{right:5px;top:50%;transform:translateY(-50%)}
+.compass span.w{left:5px;top:50%;transform:translateY(-50%)}
+
+.crosshair-wrap{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:22px;height:22px;z-index:30;pointer-events:none;
+  opacity:0;transition:opacity .25s ease;
+}
+body.locked .crosshair-wrap{opacity:0.55}
+.crosshair-wrap::before,.crosshair-wrap::after{content:"";position:absolute;background:var(--ink)}
+.crosshair-wrap::before{left:50%;top:0;width:1px;height:7px;transform:translateX(-50%)}
+.crosshair-wrap::after{top:50%;left:0;width:7px;height:1px;transform:translateY(-50%)}
+.crosshair-wrap .dot{position:absolute;left:50%;top:50%;width:2px;height:2px;background:var(--accent);transform:translate(-50%,-50%);border-radius:50%}
+.crosshair-wrap.targeting{opacity:0.95}
+.crosshair-wrap.targeting::before,.crosshair-wrap.targeting::after{background:var(--accent)}
+
+.target-label{
+  position:fixed;top:calc(50% + 28px);left:50%;
+  transform:translateX(-50%);z-index:31;pointer-events:none;
+  opacity:0;transition:opacity .15s ease;
+  padding:7px 14px 6px;border-radius:10px;text-align:center;
+}
+.target-label.show{opacity:1}
+.target-label .name{
+  font-family:'Cormorant Garamond',serif;font-size:14px;
+  font-style:italic;color:var(--ink);letter-spacing:0.005em;
+}
+.target-label .meta{
+  display:block;font-family:'JetBrains Mono',monospace;
+  font-size:8.5px;font-weight:500;letter-spacing:0.18em;
+  text-transform:uppercase;color:var(--ink-3);margin-top:2px;
+}
+.target-label .hint{
+  display:block;font-family:'JetBrains Mono',monospace;
+  font-size:8px;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--ink-4);margin-top:3px;font-weight:500;
+}
+
+.labels{position:fixed;inset:0;pointer-events:none;z-index:30;transition:opacity .25s ease}
+.detail-marker{
+  position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;
+  cursor:pointer;pointer-events:auto;transform:translate(-50%,-50%);
+  font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;color:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .18s ease;
+  background:rgba(255,253,247,0.85);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid var(--accent);
+  box-shadow:0 0 0 3px rgba(255,253,247,.35), 0 2px 8px rgba(122,42,28,.25);
+}
+.detail-marker::before{content:attr(data-num)}
+.detail-marker:hover{
+  background:var(--accent);color:#FFF;
+  transform:translate(-50%,-50%) scale(1.35);
+  box-shadow:0 0 0 4px rgba(122,42,28,.18), 0 4px 14px rgba(122,42,28,.4);z-index:5;
+}
+.detail-marker .tip{
+  position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);
+  background:var(--ink);color:#F0EBDC;
+  font-family:'Inter',sans-serif;font-size:10px;font-weight:500;
+  padding:3px 10px;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .15s ease;
+  letter-spacing:0.04em;border-radius:6px;
+}
+.detail-marker:hover .tip{opacity:1}
+
+.panel{position:fixed;z-index:40;transition:opacity .3s ease}
+.panel.controls{bottom:52px;left:18px;width:248px;padding:14px 16px}
+.panel.tour{bottom:52px;right:18px;width:288px;padding:14px 16px}
+.panel h4{
+  font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;
+  letter-spacing:0.24em;text-transform:uppercase;color:var(--ink-3);
+  border-bottom:1px solid var(--rule);padding-bottom:7px;margin-bottom:10px;
+  display:flex;justify-content:space-between;align-items:baseline;
+}
+.panel h4 small{
+  font-family:'JetBrains Mono',monospace;font-weight:400;font-size:9px;
+  color:var(--ink-4);letter-spacing:0.16em;
+}
+.controls .ctrl-row{
+  display:grid;grid-template-columns:auto 1fr;gap:6px 14px;
+  font-size:10.5px;color:var(--ink-2);line-height:1.5;
+}
+.controls .ctrl-row b{
+  font-family:'JetBrains Mono',monospace;font-size:9px;
+  letter-spacing:0.12em;text-transform:uppercase;color:var(--ink);
+  font-weight:600;padding-top:2px;
+}
+.controls kbd{
+  display:inline-block;background:rgba(255,255,255,0.5);
+  border:1px solid rgba(14,12,9,.12);padding:0px 6px;border-radius:3px;
+  font-family:'JetBrains Mono',monospace;font-size:9.5px;
+  color:var(--ink);margin:0 1px;line-height:1.5;
+}
+.tour ol{list-style:none;max-height:46vh;overflow-y:auto;margin-right:-4px;padding-right:4px}
+.tour ol::-webkit-scrollbar{width:3px}
+.tour ol::-webkit-scrollbar-thumb{background:rgba(14,12,9,.18);border-radius:2px}
+.tour li{
+  font-family:'Cormorant Garamond',serif;font-size:13.5px;font-weight:500;
+  cursor:pointer;padding:5px 8px 5px 26px;position:relative;color:var(--ink-2);
+  border-radius:8px;transition:all .15s ease;
+  display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  letter-spacing:-0.003em;line-height:1.3;
+}
+.tour li .num{
+  position:absolute;left:6px;top:6px;
+  font-family:'JetBrains Mono',monospace;font-size:8.5px;
+  font-weight:400;color:var(--ink-4);letter-spacing:0.04em;
+}
+.tour li small{
+  font-family:'JetBrains Mono',monospace;font-size:8.5px;
+  font-weight:400;color:var(--ink-4);letter-spacing:0.06em;
+  white-space:nowrap;padding-top:1px;
+}
+.tour li:hover{background:rgba(255,255,255,0.6);color:var(--ink)}
+.tour li.active{background:rgba(122,42,28,0.12);color:var(--ink)}
+.tour li.active .num{color:var(--accent);font-weight:600}
+.tour-hdr{
+  font-family:'JetBrains Mono',monospace !important;
+  font-size:8.5px !important;font-weight:600 !important;
+  letter-spacing:0.22em !important;text-transform:uppercase;
+  color:var(--accent) !important;padding:9px 4px 4px !important;
+  cursor:default !important;border-radius:0 !important;
+}
+.tour-hdr:hover{background:transparent !important;color:var(--accent) !important}
+.tour-hdr:not(:first-child){border-top:1px solid var(--rule);margin-top:4px}
+
+.meta-strip{
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+  z-index:39;padding:6px 16px;
+  font-family:'JetBrains Mono',monospace;font-size:9px;
+  letter-spacing:0.18em;text-transform:uppercase;color:var(--ink-3);
+  display:flex;gap:14px;align-items:center;transition:opacity .3s ease;
+}
+.meta-strip b{color:var(--ink);font-weight:600;letter-spacing:0.1em}
+.meta-strip .sep{color:var(--ink-4);opacity:.5}
+
+.hint-pill{
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+  padding:14px 22px;border-radius:14px;z-index:36;pointer-events:none;
+  opacity:0;transition:opacity .3s ease;text-align:center;
+}
+.hint-pill.show{opacity:1}
+.hint-pill .main{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14.5px;
+  color:var(--ink);letter-spacing:0.005em;
+}
+.hint-pill .keys{
+  display:block;margin-top:6px;
+  font-family:'JetBrains Mono',monospace;font-size:9px;
+  letter-spacing:0.18em;text-transform:uppercase;color:var(--ink-3);font-weight:500;
+}
+.hint-pill kbd{
+  display:inline-block;background:rgba(255,255,255,0.5);
+  border:1px solid rgba(14,12,9,.18);padding:1px 6px;border-radius:3px;
+  font-size:9.5px;color:var(--ink);margin:0 2px;
+  font-family:'JetBrains Mono',monospace;
+}
+
+.modal-wrap{
+  position:fixed;inset:0;z-index:100;
+  display:none;align-items:center;justify-content:center;
+  background:rgba(14,12,9,.45);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.modal-wrap.show{display:flex;animation:fade .25s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{
+  background:rgba(252,249,242,0.96);
+  border:1px solid rgba(255,255,255,0.6);
+  width:min(720px,94vw);max-height:90vh;overflow-y:auto;
+  position:relative;border-radius:20px;
+  animation:slideUp .35s cubic-bezier(.2,.85,.25,1);
+  box-shadow:0 32px 80px rgba(14,12,9,.32), 0 1px 0 rgba(255,255,255,.6) inset;
+}
+.modal::-webkit-scrollbar{width:5px}
+.modal::-webkit-scrollbar-thumb{background:rgba(14,12,9,.18);border-radius:2px}
+@keyframes slideUp{from{transform:translateY(20px) scale(.98);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.modal.detail{width:min(540px,92vw)}
+.modal .close{
+  position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;
+  background:rgba(255,255,255,0.7);backdrop-filter:blur(8px);
+  border:1px solid rgba(14,12,9,.1);color:var(--ink-3);
+  font-family:'JetBrains Mono',monospace;font-size:13px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s ease;z-index:5;
+}
+.modal .close:hover{background:var(--ink);color:#F0EBDC;border-color:var(--ink)}
+.modal-head{
+  background:rgba(235,228,209,0.6);
+  border-bottom:1px solid var(--rule);
+  padding:30px 38px 22px;border-radius:20px 20px 0 0;
+}
+.modal-head .folio{
+  font-family:'JetBrains Mono',monospace;font-size:9.5px;
+  letter-spacing:0.22em;text-transform:uppercase;color:var(--ink-3);
+  margin-bottom:11px;display:flex;gap:14px;align-items:center;font-weight:500;
+}
+.modal-head .folio .sep{color:rgba(14,12,9,.2)}
+.modal-head .folio b{color:var(--accent);font-weight:600;letter-spacing:0.18em}
+.modal-head h2{
+  font-family:'Cormorant Garamond',serif;font-weight:500;font-size:40px;
+  line-height:1.04;color:var(--ink);letter-spacing:-0.015em;margin-bottom:6px;
+}
+.modal-head h2 em{font-style:italic}
+.modal-head .epigraph{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:14.5px;color:var(--ink-3);line-height:1.45;
+}
+.modal-head .credits{
+  font-family:'JetBrains Mono',monospace;font-size:9px;
+  letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-3);
+  margin-top:14px;display:flex;gap:18px;flex-wrap:wrap;
+  border-top:1px solid var(--rule);padding-top:11px;font-weight:500;
+}
+.modal-head .credits div b{color:var(--ink);font-weight:600;letter-spacing:0.08em}
+
+.modal-body{padding:26px 38px 32px}
+.modal-body .abstract{
+  font-family:'Cormorant Garamond',serif;font-size:16.5px;font-weight:500;
+  line-height:1.6;color:var(--ink-2);
+  padding-bottom:20px;border-bottom:1px solid var(--rule);margin-bottom:20px;
+}
+.modal-body .abstract::before{
+  content:"Abstract.";font-family:'JetBrains Mono',monospace;font-weight:600;
+  font-size:9.5px;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--accent);display:inline-block;margin-right:9px;vertical-align:0.1em;
+}
+.modal-body h3{
+  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;
+  letter-spacing:0.2em;text-transform:uppercase;color:var(--ink);
+  margin-top:24px;margin-bottom:8px;padding-bottom:5px;
+  border-bottom:1px solid var(--rule);
+  display:flex;align-items:baseline;gap:9px;
+}
+.modal-body h3 .roman{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;
+  font-size:13px;letter-spacing:0;text-transform:none;color:var(--accent);
+}
+.modal-body ul{list-style:none;padding-left:0}
+.modal-body li{
+  font-size:13.5px;line-height:1.65;padding:5px 0 5px 22px;
+  position:relative;color:var(--ink-2);
+}
+.modal-body li::before{
+  content:"§";position:absolute;left:5px;top:5px;
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:13px;color:var(--accent);
+}
+.modal-body li b{color:var(--ink);font-weight:600}
+.modal-body li em{color:var(--ink);font-style:italic}
+.modal-body .pullquote{
+  border-left:2.5px solid var(--accent);padding:14px 20px;margin:20px 0;
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:16.5px;line-height:1.5;color:var(--ink);
+  background:rgba(235,228,209,0.5);border-radius:0 8px 8px 0;
+}
+.modal-body .pullquote .attr{
+  display:block;font-style:normal;
+  font-family:'JetBrains Mono',monospace;font-size:9px;
+  letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-3);
+  margin-top:9px;font-weight:500;
+}
+.modal-body .speaker-note{
+  background:rgba(156,126,34,0.08);
+  border:1px solid rgba(156,126,34,0.25);
+  padding:16px 20px;margin-top:24px;
+  border-left:2.5px solid var(--gold);border-radius:0 8px 8px 0;
+}
+.modal-body .speaker-note .label{
+  font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;
+  letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:5px;
+}
+.modal-body .speaker-note p{
+  line-height:1.55;color:var(--ink-2);font-style:italic;
+  font-family:'Cormorant Garamond',serif;font-size:14.5px;
+}
+.modal-body .references{
+  font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--ink-3);
+  letter-spacing:0.04em;line-height:1.7;
+  margin-top:24px;padding-top:14px;border-top:1px solid var(--rule);
+}
+.modal-body .references .label{
+  font-weight:600;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--ink);margin-bottom:6px;font-size:9px;
+}
+.modal-body .references div{margin:3px 0}
+
+.welcome{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:rgba(252,249,242,0.96);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,0.5);
+  width:min(560px,92vw);padding:36px 44px 30px;
+  z-index:200;border-radius:24px;
+  box-shadow:0 32px 90px rgba(14,12,9,.4), 0 1px 0 rgba(255,255,255,.6) inset;
+  animation:slideUp .45s cubic-bezier(.2,.85,.25,1);
+}
+.welcome .imprint{text-align:center;margin-bottom:8px}
+.welcome h2{
+  font-family:'Cormorant Garamond',serif;font-weight:500;font-size:42px;
+  text-align:center;line-height:1.04;margin-bottom:5px;letter-spacing:-0.015em;
+}
+.welcome h2 em{font-style:italic}
+.welcome .subtitle{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14.5px;
+  color:var(--ink-2);text-align:center;margin-bottom:24px;
+  padding-bottom:20px;border-bottom:1px solid var(--rule);
+}
+.welcome .grid{
+  display:grid;grid-template-columns:auto 1fr;gap:9px 22px;
+  font-size:12.5px;line-height:1.5;margin-bottom:24px;color:var(--ink-2);
+}
+.welcome .grid b{
+  font-family:'JetBrains Mono',monospace;font-size:9px;
+  letter-spacing:0.14em;text-transform:uppercase;color:var(--ink);
+  font-weight:600;padding-top:2px;
+}
+.welcome kbd{
+  display:inline-block;background:rgba(255,255,255,0.5);
+  border:1px solid rgba(14,12,9,.12);padding:1px 6px;border-radius:3px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--ink);margin:0 1px;
+}
+.welcome button{
+  width:100%;background:var(--ink);color:#F0EBDC;border:none;
+  padding:14px 24px;font-family:'JetBrains Mono',monospace;
+  font-size:10px;font-weight:600;letter-spacing:0.28em;text-transform:uppercase;
+  cursor:pointer;transition:all .2s ease;border-radius:11px;
+}
+.welcome button:hover{background:var(--accent)}
+
+.loader{
+  position:fixed;inset:0;z-index:300;background:#D6CCB3;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .6s ease;
+}
+.loader.gone{opacity:0;pointer-events:none}
+.loader-inner{text-align:center}
+.loader-inner .imprint{margin-bottom:10px}
+.loader-inner h2{
+  font-family:'Cormorant Garamond',serif;font-weight:500;font-size:58px;
+  line-height:1;color:var(--ink);letter-spacing:0.02em;margin-bottom:8px;
+}
+.loader-inner .sub{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:16px;color:var(--ink-2);
+}
+.loader-inner .progress{
+  margin:30px auto 0;width:240px;height:1px;
+  background:rgba(14,12,9,.15);overflow:hidden;position:relative;
+}
+.loader-inner .progress::after{
+  content:"";position:absolute;inset:0;width:35%;
+  background:var(--accent);animation:slide 1.5s ease-in-out infinite;
+}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(390%)}}
+
+@media(max-width:960px){
+  .panel.controls,.panel.tour{font-size:11px}
+  .panel.tour{width:240px}
+  .compass{display:none}
+  .meta-strip{display:none}
+  .title-block h1{font-size:17px}
+  .modal-head{padding:22px 26px 18px}
+  .modal-body{padding:20px 26px 24px}
+  .modal-head h2{font-size:30px}
+}
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader">
+  <div class="loader-inner">
+    <div class="imprint">Plate I · An Architectural Study</div>
+    <h2>FIRENZE</h2>
+    <div class="sub">Renaissance Florence in three dimensions</div>
+    <div class="progress"></div>
+  </div>
+</div>
+
+<div class="masthead">
+  <div class="title-block glass">
+    <div class="crest"></div>
+    <div class="text">
+      <div class="imprint">An Architectural Study</div>
+      <h1>FIRENZE <em>·</em> Eleven Monuments</h1>
+      <div class="subtitle">Renaissance Florence, c. 1490</div>
+    </div>
+  </div>
+  <div class="controls-cluster">
+    <div class="controls-row glass">
+      <div class="chip">ANNO <b>MCDXC</b></div>
+      <div class="chip"><span id="fovText">F/72°</span></div>
+      <button class="day-toggle" id="dayToggle" title="Diurnal cycle"><div class="knob"></div></button>
+      <button class="btn" id="detailsBtn">⊕ Annotations</button>
+      <button class="btn" id="resetBtn">↺ Reset</button>
+      <button class="btn primary" id="presentBtn">▸ Survey</button>
+    </div>
+  </div>
+</div>
+
+<div class="compass glass">
+  <div class="compass-needle" id="compassNeedle"></div>
+  <div class="compass-cap"></div>
+  <span class="n">N</span><span class="s">S</span><span class="e">E</span><span class="w">W</span>
+</div>
+
+<div class="crosshair-wrap" id="crosshair"><div class="dot"></div></div>
+<div class="target-label glass" id="targetLabel">
+  <div class="name" id="tlName"></div>
+  <span class="meta" id="tlMeta"></span>
+  <span class="hint">click to inspect</span>
+</div>
+
+<div class="hint-pill glass" id="hintPill">
+  <div class="main">Click to enter first-person view</div>
+  <span class="keys"><kbd>Esc</kbd> release · <kbd>F</kbd> fly · <kbd>H</kbd> hide UI</span>
+</div>
+
+<div class="labels" id="labels"></div>
+
+<div class="panel controls glass">
+  <h4>Navigation <small>FP</small></h4>
+  <div class="ctrl-row">
+    <b>Look</b><span>move mouse</span>
+    <b>Move</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+    <b>Sprint</b><span><kbd>⇧ Shift</kbd></span>
+    <b>Fly</b><span><kbd>F</kbd> · <kbd>Q</kbd>/<kbd>E</kbd></span>
+    <b>Inspect</b><span>click monument</span>
+    <b>Release</b><span><kbd>Esc</kbd></span>
+    <b>Zoom</b><span>scroll wheel</span>
+    <b>UI</b><span><kbd>H</kbd> hide</span>
+  </div>
+</div>
+
+<div class="panel tour glass">
+  <h4>Index of Monuments <small>XI</small></h4>
+  <ol id="tourList">
+    <li class="tour-hdr">I · Piazza del Duomo</li>
+    <li data-target="duomo"><span class="num">i</span><span>Cattedrale di S. Maria del Fiore</span><small>1296</small></li>
+    <li data-target="campanile"><span class="num">ii</span><span>Campanile di Giotto</span><small>1334</small></li>
+    <li data-target="baptistery"><span class="num">iii</span><span>Battistero di S. Giovanni</span><small>c.1059</small></li>
+    <li class="tour-hdr">II · Piazza della Signoria</li>
+    <li data-target="palazzo"><span class="num">iv</span><span>Palazzo Vecchio</span><small>1299</small></li>
+    <li data-target="loggia"><span class="num">v</span><span>Loggia dei Lanzi</span><small>1376</small></li>
+    <li class="tour-hdr">III · Renaissance innovations</li>
+    <li data-target="ospedale"><span class="num">vi</span><span>Ospedale degli Innocenti</span><small>1419</small></li>
+    <li data-target="smnovella"><span class="num">vii</span><span>S. Maria Novella <em>(facade)</em></span><small>1470</small></li>
+    <li data-target="medici"><span class="num">viii</span><span>Palazzo Medici-Riccardi</span><small>1444</small></li>
+    <li class="tour-hdr">IV · Crossings & domestic</li>
+    <li data-target="ponte"><span class="num">ix</span><span>Ponte Vecchio</span><small>1345</small></li>
+    <li data-target="santacroce"><span class="num">x</span><span>Basilica di Santa Croce</span><small>1294</small></li>
+    <li data-target="pitti"><span class="num">xi</span><span>Palazzo Pitti</span><small>1458</small></li>
+  </ol>
+</div>
+
+<div class="meta-strip glass">
+  <span><b>43.7710°N</b></span>
+  <span class="sep">·</span>
+  <span><b>11.2545°E</b></span>
+  <span class="sep">·</span>
+  <span>Scale <b>1:1</b></span>
+  <span class="sep">·</span>
+  <span id="posReadout">x:0 z:0</span>
+</div>
+
+<div class="modal-wrap" id="modalWrap">
+  <div class="modal" id="modal">
+    <button class="close" id="modalClose">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="welcome" id="welcome" style="display:none">
+  <div class="imprint">An Architectural Study</div>
+  <h2>Firenze <em>·</em> c. 1490</h2>
+  <div class="subtitle">Eleven monuments of Renaissance Florence, in three dimensions</div>
+  <div class="grid">
+    <b>Enter</b><span>click anywhere on the scene to enter first-person view</span>
+    <b>Look</b><span>move your mouse — no clicking or dragging required</span>
+    <b>Move</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>⇧</kbd> sprint</span>
+    <b>Fly</b><span>press <kbd>F</kbd> for flight; then <kbd>Q</kbd>/<kbd>E</kbd> descend/ascend</span>
+    <b>Inspect</b><span>click on any monument or annotation marker</span>
+    <b>Release</b><span><kbd>Esc</kbd> returns to free cursor</span>
+    <b>Clean view</b><span><kbd>H</kbd> hides the interface for screenshots</span>
+  </div>
+  <button onclick="document.getElementById('welcome').style.display='none'">Begin Study</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xD6CCB3);
+scene.fog = new THREE.Fog(0xD6CCB3, 80, 360);
+const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.1, 900);
+camera.position.set(-30, 14, 44);
+camera.rotation.order = 'YXZ';
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+document.body.appendChild(renderer.domElement);
+
+const ambient = new THREE.AmbientLight(0xF4ECDB, 0.55);
+scene.add(ambient);
+const sun = new THREE.DirectionalLight(0xFFF6E2, 1.05);
+sun.position.set(55, 95, 55); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-140,right:140,top:140,bottom:-140,near:1,far:280});
+sun.shadow.bias=-0.0004;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xB8C5D6, 0.3);
+fill.position.set(-50,45,-35); scene.add(fill);
+
+const M = {
+  cream: new THREE.MeshStandardMaterial({color:0xE8DEC5,roughness:.92}),
+  cream2: new THREE.MeshStandardMaterial({color:0xD4C9A8,roughness:.9}),
+  parchment: new THREE.MeshStandardMaterial({color:0xEDE3CC,roughness:.85}),
+  white: new THREE.MeshStandardMaterial({color:0xF0E8D5,roughness:.45,metalness:.05}),
+  whiteB: new THREE.MeshStandardMaterial({color:0xF5EDD8,roughness:.55}),
+  green: new THREE.MeshStandardMaterial({color:0x4A6354,roughness:.65}),
+  greenL: new THREE.MeshStandardMaterial({color:0x5C7768,roughness:.7}),
+  pink: new THREE.MeshStandardMaterial({color:0xC4998A,roughness:.65}),
+  pinkL: new THREE.MeshStandardMaterial({color:0xD0A697,roughness:.7}),
+  terra: new THREE.MeshStandardMaterial({color:0xA85543,roughness:.78}),
+  terraD: new THREE.MeshStandardMaterial({color:0x8A402E,roughness:.82}),
+  roof: new THREE.MeshStandardMaterial({color:0x8C3D2E,roughness:.82}),
+  roof2: new THREE.MeshStandardMaterial({color:0x6F2E22,roughness:.85}),
+  gold: new THREE.MeshStandardMaterial({color:0xA88829,roughness:.5,metalness:.6}),
+  gold2: new THREE.MeshStandardMaterial({color:0xC9A848,roughness:.5,metalness:.5}),
+  stone: new THREE.MeshStandardMaterial({color:0xBBAE8C,roughness:.94}),
+  stoneL: new THREE.MeshStandardMaterial({color:0xC5B894,roughness:.92}),
+  stoneD: new THREE.MeshStandardMaterial({color:0x857856,roughness:.95}),
+  rust: new THREE.MeshStandardMaterial({color:0x9C8867,roughness:.97}),
+  rustD: new THREE.MeshStandardMaterial({color:0x7E6B4A,roughness:.97}),
+  wood: new THREE.MeshStandardMaterial({color:0x4D3221,roughness:.92}),
+  woodD: new THREE.MeshStandardMaterial({color:0x352014,roughness:.95}),
+  cyp: new THREE.MeshStandardMaterial({color:0x3F5042,roughness:.96}),
+  water: new THREE.MeshStandardMaterial({color:0x506E7A,roughness:.4,metalness:.25,transparent:true,opacity:.85}),
+  ink: new THREE.MeshStandardMaterial({color:0x1F1815,roughness:.75}),
+  pietra: new THREE.MeshStandardMaterial({color:0x9B958A,roughness:.85}),
+  pietraD: new THREE.MeshStandardMaterial({color:0x7C7770,roughness:.88}),
+  drobbia: new THREE.MeshStandardMaterial({color:0x6890AE,roughness:.5}),
+  drobbiaL: new THREE.MeshStandardMaterial({color:0x7CA3C0,roughness:.55}),
+};
+const windowMats = [];
+
+function box(w,h,d,m,x=0,y=0,z=0){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=true;b.receiveShadow=true;return b}
+function cyl(rt,rb,h,s,m,x=0,y=0,z=0){const c=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,s),m);c.position.set(x,y,z);c.castShadow=true;c.receiveShadow=true;return c}
+function cone(r,h,s,m,x=0,y=0,z=0){const c=new THREE.Mesh(new THREE.ConeGeometry(r,h,s),m);c.position.set(x,y,z);c.castShadow=true;c.receiveShadow=true;return c}
+function sph(r,s,m,x=0,y=0,z=0){const o=new THREE.Mesh(new THREE.SphereGeometry(r,s,s),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o}
+function torusHalf(r,t,m){return new THREE.Mesh(new THREE.TorusGeometry(r,t,8,16,Math.PI),m)}
+function win(w,h,d,x,y,z){
+  const m=new THREE.MeshStandardMaterial({color:0x1F1815,emissive:0xD9A848,emissiveIntensity:0,roughness:.6});
+  windowMats.push(m);
+  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+  o.position.set(x,y,z); return o;
+}
+
+const ground = new THREE.Mesh(new THREE.CircleGeometry(340,64), new THREE.MeshStandardMaterial({color:0xB8A87E,roughness:.96}));
+ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+[[2,12,38,0xCDBE91],[-25,-28,30,0xC3B189],[-32,26,26,0xCDBE91],[-50,-2,22,0xC8B889],[20,30,24,0xCDBE91],[34,-10,26,0xC3B189]].forEach(([x,z,r,c])=>{
+  const p=new THREE.Mesh(new THREE.CircleGeometry(r,32),new THREE.MeshStandardMaterial({color:c,roughness:.93}));
+  p.rotation.x=-Math.PI/2; p.position.set(x,0.01,z); p.receiveShadow=true; scene.add(p);
+});
+for(let i=0;i<320;i++){
+  const r=5+Math.random()*125, a=Math.random()*Math.PI*2, s=.25+Math.random()*.45;
+  const c=new THREE.Mesh(new THREE.CircleGeometry(s,8),new THREE.MeshBasicMaterial({color:0x5C4426,transparent:true,opacity:.12}));
+  c.position.set(Math.cos(a)*r,.02,Math.sin(a)*r); c.rotation.x=-Math.PI/2; scene.add(c);
+}
+
+function hill(x,z,w,h,c){const m=new THREE.Mesh(new THREE.SphereGeometry(w,12,8),new THREE.MeshStandardMaterial({color:c,roughness:1}));m.position.set(x,-w*.55+h,z);m.scale.y=.4;m.receiveShadow=true;scene.add(m)}
+[[-110,-150,38,0,0x6F8265],[-40,-170,42,2,0x647558],[60,-160,40,1,0x6F8265],[130,-130,32,0,0x8A9C75],[-160,-80,30,0,0x647558],[150,-70,36,0,0x6F8265],[-140,120,28,-2,0x7F9263],[110,140,32,0,0x6F8265],[-90,170,30,0,0x647558]].forEach(p=>hill(...p));
+function cypress(x,z,s=1){
+  const g=new THREE.Group();
+  g.add(cyl(.2,.25,1*s,6,M.wood,0,.5*s,0));
+  const b=new THREE.Mesh(new THREE.ConeGeometry(.9*s,5*s,8),M.cyp); b.position.y=3*s; b.castShadow=true; g.add(b);
+  const t=new THREE.Mesh(new THREE.ConeGeometry(.6*s,2*s,8),M.cyp); t.position.y=6*s; t.castShadow=true; g.add(t);
+  g.position.set(x,0,z); scene.add(g);
+}
+for(let i=0;i<48;i++){const a=(i/48)*Math.PI*2+Math.random()*.1; const r=85+Math.random()*30; cypress(Math.cos(a)*r,Math.sin(a)*r,.8+Math.random()*.6)}
+
+const buildings=[]; const detailHotspots=[];
+function addBuilding(g,id,label,style){g.userData.buildingId=id;scene.add(g);buildings.push({group:g,id,label,style})}
+function addHotspot(parent,pos,id){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(0.4,10,10),new THREE.MeshBasicMaterial({visible:false}));
+  m.position.copy(pos); m.userData.detailId=id; parent.add(m); detailHotspots.push({mesh:m,id});
+}
+
+// ============================================================
+// IL DUOMO — peak architectural accuracy
+// ============================================================
+const duomo = new THREE.Group();
+
+// === LATIN CROSS PLAN BODY ===
+// Main nave (longer, deeper)
+duomo.add(box(15, 9, 30, M.cream, 0, 4.5, 0));
+// Marble polychrome banding — Carrara white + Prato green + Maremma pink
+[1.7, 3.5, 5.3, 7.1].forEach((y,i)=>{
+  const m = i===0||i===2 ? M.green : M.pink;
+  duomo.add(box(15.06, 0.26, 30.06, m, 0, y, 0));
+});
+// Vertical pilaster strips on nave (frame between bands)
+for(let i=-3;i<=3;i++){
+  duomo.add(box(.4, 9, .12, M.whiteB, i*4, 4.5, 15.04));
+  duomo.add(box(.4, 9, .12, M.whiteB, i*4, 4.5, -15.04));
+}
+// Pitched roof of nave
+duomo.add(box(15.1, .45, 30.1, M.terraD, 0, 9, 0));
+duomo.add(box(13, .35, 30.1, M.terra, 0, 9.3, 0));
+
+// === TRANSEPTS (cross arms) ===
+[[-9.5, 0], [9.5, 0]].forEach(([tx, tz])=>{
+  duomo.add(box(8.5, 7, 11, M.cream, tx, 3.5, tz));
+  [1.7, 3.5, 5.3].forEach((y,i)=>{
+    duomo.add(box(8.56, 0.24, 11.06, i%2===0?M.green:M.pink, tx, y, tz));
+  });
+  duomo.add(box(8.6, .4, 11.1, M.terraD, tx, 7, tz));
+  duomo.add(box(7, .35, 11.1, M.terra, tx, 7.3, tz));
+  // Vertical strips
+  for(let i=-1;i<=1;i++){
+    duomo.add(box(.35, 7, .12, M.whiteB, tx, 3.5, tz+5.54));
+    duomo.add(box(.35, 7, .12, M.whiteB, tx, 3.5, tz-5.54));
+  }
+});
+
+// === FOUR SEMI-CIRCULAR TRIBUNES around dome ===
+function tribune(x, z, rot){
+  const g = new THREE.Group();
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 7, 16, 1, false, -Math.PI/2, Math.PI), M.cream);
+  wall.position.y = 3.5; g.add(wall);
+  [1.7, 3.5, 5.3].forEach((y,i)=>{
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(4.26, 4.26, 0.24, 16, 1, false, -Math.PI/2, Math.PI), i%2===0?M.green:M.pink);
+    b.position.y = y; g.add(b);
+  });
+  const d = new THREE.Mesh(new THREE.SphereGeometry(4.2, 16, 10, 0, Math.PI, 0, Math.PI/2), M.terraD);
+  d.position.y = 7; d.rotation.y = -Math.PI/2; g.add(d);
+  // Vertical pilasters on tribune
+  for(let i=-2;i<=2;i++){
+    const a = i*0.4;
+    const pil = box(0.35, 7, 0.1, M.whiteB, Math.cos(a)*4.27, 3.5, Math.sin(a)*4.27);
+    pil.rotation.y = -a;
+    g.add(pil);
+  }
+  // 3 round windows
+  for(let i=-1;i<=1;i++){
+    const a = i*0.55;
+    const w = win(0.55, 1, 0.1, Math.cos(a)*4.23, 4.5, Math.sin(a)*4.23);
+    w.rotation.y = a;
+    g.add(w);
+  }
+  g.position.set(x,0,z); g.rotation.y=rot; return g;
+}
+duomo.add(tribune(-13, 0, Math.PI/2));
+duomo.add(tribune(13, 0, -Math.PI/2));
+duomo.add(tribune(0, -13, Math.PI));
+
+// === NEO-GOTHIC POLYCHROME FACADE (1887) ===
+const facade = new THREE.Group();
+// background plate
+facade.add(box(15.1, 9.5, 0.3, M.parchment, 0, 4.75, 14.99));
+// Triangular crowning gable
+const gShape = new THREE.Shape();
+gShape.moveTo(-7.5, 0); gShape.lineTo(7.5, 0); gShape.lineTo(0, 4.5); gShape.lineTo(-7.5, 0);
+const gGeom = new THREE.ExtrudeGeometry(gShape, {depth:0.32, bevelEnabled:false});
+const gable = new THREE.Mesh(gGeom, M.parchment);
+gable.position.set(0, 9.5, 14.99); gable.castShadow=true;
+facade.add(gable);
+// Marble striping on facade (delicate horizontal lines)
+[2, 4.5, 7].forEach((y,i)=>{
+  facade.add(box(15.12, .35, .06, i%2===0?M.green:M.pink, 0, y, 15.18));
+});
+// Vertical green pilasters dividing facade into bays
+[-5.5, -2, 2, 5.5].forEach(x=>{
+  facade.add(box(0.42, 9, 0.06, M.green, x, 4.5, 15.19));
+});
+// Three doors — central larger
+facade.add(box(3.2, 4.8, 0.28, M.woodD, 0, 2.4, 15.14));
+const cArch = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 0.32, 18, 1, false, 0, Math.PI), M.pinkL);
+cArch.rotation.z=Math.PI/2; cArch.rotation.y=-Math.PI/2; cArch.position.set(0,4.8,15.14);
+facade.add(cArch);
+[-4.4, 4.4].forEach(x=>{
+  facade.add(box(2.1, 3.8, 0.24, M.woodD, x, 1.9, 15.14));
+  const a = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.3, 16, 1, false, 0, Math.PI), M.pinkL);
+  a.rotation.z=Math.PI/2; a.rotation.y=-Math.PI/2; a.position.set(x,3.8,15.14);
+  facade.add(a);
+});
+// Rose window (large central oculus) — the most distinctive Gothic feature
+const roseHole = new THREE.Mesh(new THREE.CircleGeometry(1.95, 32), M.gold2);
+roseHole.position.set(0, 7.5, 15.20);
+facade.add(roseHole);
+const roseFrame = new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.14, 8, 24), M.whiteB);
+roseFrame.position.set(0, 7.5, 15.21);
+facade.add(roseFrame);
+// Rose tracery — radial spokes (16 spokes is historically accurate)
+for(let i=0;i<16;i++){
+  const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.09, 3.7, 0.04), M.whiteB);
+  spoke.rotation.z = i*Math.PI/8;
+  spoke.position.set(0, 7.5, 15.22);
+  facade.add(spoke);
+}
+const innerRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.09, 6, 18), M.whiteB);
+innerRing.position.set(0, 7.5, 15.22);
+facade.add(innerRing);
+// Niche statues row above doors (saints)
+for(let i=-2;i<=2;i++){
+  const x = i*2.8;
+  facade.add(box(0.75, 1.3, 0.16, M.green, x, 6, 15.20));
+  facade.add(cyl(0.19, 0.27, 1.0, 8, M.whiteB, x, 5.85, 15.30));
+  facade.add(sph(0.15, 8, M.whiteB, x, 6.65, 15.30));
+}
+// Small pinnacles atop facade (Gothic detail)
+[-6.5, -2.8, 2.8, 6.5].forEach(x=>{
+  facade.add(cyl(0.2, 0.25, 1.6, 8, M.whiteB, x, 10.3, 14.99));
+  facade.add(cone(0.25, 0.7, 8, M.whiteB, x, 11.4, 14.99));
+});
+// Crowning cross atop gable
+facade.add(box(0.12, 1.2, 0.1, M.gold, 0, 14.7, 14.99));
+facade.add(box(0.7, 0.12, 0.1, M.gold, 0, 14.5, 14.99));
+duomo.add(facade);
+
+// === OCTAGONAL DRUM ===
+duomo.add(cyl(5.5, 5.5, 4.2, 8, M.cream2, 0, 11.1, 0));
+// Round oculus windows on each of the 8 faces
+for(let i=0;i<8;i++){
+  const g = new THREE.Group();
+  const ocBg = new THREE.Mesh(new THREE.CircleGeometry(0.7, 16), new THREE.MeshStandardMaterial({color:0x1F1815,emissive:0xD9A848,emissiveIntensity:0,roughness:.6}));
+  windowMats.push(ocBg.material);
+  ocBg.position.z = 5.53;
+  g.add(ocBg);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.1, 6, 16), M.whiteB);
+  ring.position.z = 5.53;
+  g.add(ring);
+  g.rotation.y = i*Math.PI/4;
+  g.position.y = 11.1;
+  duomo.add(g);
+}
+// Thin marble cornice on top of drum (transition to dome base)
+duomo.add(cyl(5.6, 5.6, 0.2, 8, M.whiteB, 0, 13.3, 0));
+
+// === THE GREAT CUPOLA (Brunelleschi's dome) ===
+// Slightly pointed segmented profile (NOT a perfect hemisphere - the real dome is "quinto acuto")
+const dome = new THREE.Mesh(new THREE.SphereGeometry(5.7, 8, 12, 0, Math.PI*2, 0, Math.PI/2), M.terra);
+dome.position.y = 13.4; dome.scale.y = 1.4; dome.castShadow=true; dome.receiveShadow=true;
+duomo.add(dome);
+
+// THE 8 WHITE MARBLE RIBS (costoloni) — Brunelleschi's iconic structural element
+for(let i=0;i<8;i++){
+  const a = i*Math.PI/4 + Math.PI/8;
+  const rib = new THREE.Mesh(new THREE.BoxGeometry(0.4, 8.0, 0.55), M.whiteB);
+  rib.position.set(Math.cos(a)*5.05, 16.0, Math.sin(a)*5.05);
+  rib.rotation.y = -a;
+  rib.castShadow=true;
+  duomo.add(rib);
+}
+
+// Small dormer-like decorative windows near base of dome
+for(let i=0;i<8;i++){
+  const a = i*Math.PI/4;
+  const dorm = box(0.45, 0.4, 0.35, M.whiteB, Math.cos(a)*5.25, 13.55, Math.sin(a)*5.25);
+  dorm.rotation.y = -a;
+  duomo.add(dorm);
+}
+
+// === LANTERN (Brunelleschi's marble crown, finished by Verrocchio 1471) ===
+// Octagonal plinth
+duomo.add(cyl(2.2, 2.4, 0.55, 8, M.whiteB, 0, 20.1, 0));
+// Octagonal lantern body
+duomo.add(cyl(1.5, 1.7, 2.8, 8, M.cream, 0, 21.6, 0));
+// 8 open arched faces with bracketing pilasters
+for(let i=0;i<8;i++){
+  const g = new THREE.Group();
+  g.add(win(0.45, 1.5, 0.12, 0, 0, 1.55));
+  g.add(box(0.18, 2.1, 0.2, M.whiteB, 0.78, 0, 1.55));
+  g.add(box(0.18, 2.1, 0.2, M.whiteB, -0.78, 0, 1.55));
+  // arch above each opening
+  const tArch = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.06, 6, 12, Math.PI), M.whiteB);
+  tArch.position.set(0, 0.85, 1.55);
+  g.add(tArch);
+  g.rotation.y = i*Math.PI/4;
+  g.position.y = 21.6;
+  duomo.add(g);
+}
+// Volute scrolls flanking the lantern — Brunelleschi's signature detail
+for(let i=0;i<8;i++){
+  const a = i*Math.PI/4 + Math.PI/8;
+  const volute = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.09, 6, 12, Math.PI), M.whiteB);
+  volute.position.set(Math.cos(a)*1.75, 20.7, Math.sin(a)*1.75);
+  volute.rotation.y = -a;
+  volute.rotation.x = Math.PI/2;
+  duomo.add(volute);
+}
+// Conical roof of lantern
+duomo.add(cone(1.7, 2.0, 8, M.terra, 0, 24.0, 0));
+// Famous golden ball + cross (Verrocchio 1471)
+duomo.add(sph(0.52, 16, M.gold2, 0, 25.4, 0));
+duomo.add(box(.09, 1.2, .09, M.gold, 0, 26.4, 0));
+duomo.add(box(.55, .09, .09, M.gold, 0, 26.3, 0));
+
+addHotspot(duomo, new THREE.Vector3(0,17,0),'duomo-dome');
+addHotspot(duomo, new THREE.Vector3(4.5,12.5,4.5),'duomo-drum');
+addHotspot(duomo, new THREE.Vector3(3,16.2,3),'duomo-ribs');
+addHotspot(duomo, new THREE.Vector3(0,22.5,1.7),'duomo-lantern');
+addHotspot(duomo, new THREE.Vector3(0,4.5,15.5),'duomo-facade');
+addHotspot(duomo, new THREE.Vector3(0,7.5,15.7),'duomo-rose');
+addHotspot(duomo, new THREE.Vector3(0,4,8),'duomo-marble');
+addBuilding(duomo,'duomo','Cattedrale di Santa Maria del Fiore','Gothic body · Renaissance dome');
+
+// ============================================================
+// BAPTISTERY — true octagonal Romanesque, peak accuracy
+// ============================================================
+const bapt = new THREE.Group();
+// Main octagonal body
+bapt.add(cyl(7.2, 7.2, 9.8, 8, M.whiteB, 0, 4.9, 0));
+// Green serpentine horizontal bands (3 register Romanesque pattern)
+[1.5, 3.5, 5.5, 7.5].forEach(y=>{
+  bapt.add(cyl(7.26, 7.26, 0.45, 8, M.green, 0, y, 0));
+});
+// Vertical green pilasters at each of the 8 corners
+for(let i=0;i<8;i++){
+  const a = i*Math.PI/4 + Math.PI/8;
+  const pil = box(.5, 9.8, .5, M.green, Math.cos(a)*6.85, 4.9, Math.sin(a)*6.85);
+  pil.rotation.y = -a;
+  bapt.add(pil);
+}
+// Center pilasters dividing each face into halves
+for(let i=0;i<8;i++){
+  const a = i*Math.PI/4;
+  const pil = box(.35, 9.8, .15, M.green, Math.cos(a)*7.23, 4.9, Math.sin(a)*7.23);
+  pil.rotation.y = -a;
+  bapt.add(pil);
+}
+// Arched window above each face (with central column - bifora)
+for(let i=0;i<8;i++){
+  const a = i*Math.PI/4;
+  const g = new THREE.Group();
+  // recessed dark glass
+  g.add(win(0.9, 2.4, 0.1, 0, 0, 7.25));
+  // central muntin
+  g.add(box(0.1, 2.2, 0.06, M.whiteB, 0, -0.1, 7.28));
+  // round arch over
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.07, 6, 12, Math.PI), M.whiteB);
+  arch.position.set(0, 1.1, 7.26);
+  g.add(arch);
+  g.rotation.y = a;
+  g.position.y = 3.5;
+  bapt.add(g);
+}
+// Geometric panel inlays (each face) — distinctive Baptistery feature
+for(let i=0;i<8;i++){
+  const a = i*Math.PI/4;
+  // rectangular green panel (lower)
+  const panel1 = box(1.8, 1.5, 0.06, M.green, 0, 0, 0);
+  panel1.position.set(Math.cos(a)*7.27, 1.5, Math.sin(a)*7.27);
+  panel1.rotation.y = -a;
+  bapt.add(panel1);
+  // inner white square
+  const panel2 = box(1.2, 0.9, 0.04, M.whiteB, 0, 0, 0);
+  panel2.position.set(Math.cos(a)*7.29, 1.5, Math.sin(a)*7.29);
+  panel2.rotation.y = -a;
+  bapt.add(panel2);
+  // upper rectangular panel
+  const panel3 = box(1.8, 0.9, 0.06, M.green, 0, 0, 0);
+  panel3.position.set(Math.cos(a)*7.27, 6.5, Math.sin(a)*7.27);
+  panel3.rotation.y = -a;
+  bapt.add(panel3);
+}
+// Upper attic story (where dome springs)
+bapt.add(cyl(6.7, 6.7, 1.9, 8, M.whiteB, 0, 10.8, 0));
+// Decorative attic panels
+for(let i=0;i<8;i++){
+  const a = i*Math.PI/4;
+  const p = box(2.7, 1.3, 0.06, M.green, 0, 0, 0);
+  p.position.set(Math.cos(a)*6.76, 10.8, Math.sin(a)*6.76);
+  p.rotation.y = -a + Math.PI;
+  bapt.add(p);
+}
+// Pyramidal 8-segment roof
+bapt.add(cone(7.2, 5.2, 8, M.terraD, 0, 14.4, 0));
+// Lantern atop pyramid
+bapt.add(cyl(1.0, 1.15, 1.5, 8, M.whiteB, 0, 17.6, 0));
+// Lantern arched openings
+for(let i=0;i<8;i++){
+  const g = new THREE.Group();
+  g.add(win(0.28, 1.05, 0.08, 0, 0, 1.05));
+  g.rotation.y = i*Math.PI/4;
+  g.position.y = 17.6;
+  bapt.add(g);
+}
+bapt.add(cone(1.1, 1.05, 8, M.terra, 0, 18.85, 0));
+bapt.add(sph(0.28, 12, M.gold2, 0, 19.55, 0));
+
+// === THE THREE FAMOUS BRONZE DOORS ===
+// EAST DOORS — Ghiberti's "Gates of Paradise" (1425-1452) - golden, 10 panels in 2x5 grid
+const eastDoors = new THREE.Group();
+eastDoors.add(box(2.95, 5.4, 0.3, M.gold2, 0, 2.7, 0));
+// frame
+eastDoors.add(box(3.3, 5.7, 0.14, M.gold, 0, 2.7, -0.09));
+// 10 relief panels (2 columns × 5 rows)
+for(let row=0;row<5;row++){
+  for(let col=0;col<2;col++){
+    const panel = box(1.1, 0.9, 0.06, M.gold, -0.65+col*1.3, 0.85+row*0.97, 0.17);
+    eastDoors.add(panel);
+    // tiny decorative borders
+    eastDoors.add(box(1.18, 0.04, 0.07, M.terraD, -0.65+col*1.3, 0.85+row*0.97-0.47, 0.18));
+    eastDoors.add(box(1.18, 0.04, 0.07, M.terraD, -0.65+col*1.3, 0.85+row*0.97+0.47, 0.18));
+  }
+}
+eastDoors.position.set(0, 0, 7.28);
+bapt.add(eastDoors);
+
+// NORTH DOORS — Ghiberti's earlier doors (1403-1424) - gold, 28 quatrefoil panels in 4x7
+const northDoors = new THREE.Group();
+northDoors.add(box(2.75, 5, 0.24, M.gold, 0, 2.5, 0));
+for(let row=0;row<7;row++){
+  for(let col=0;col<2;col++){
+    const panel = box(1.0, 0.58, 0.05, M.gold2, -0.6+col*1.2, 0.5+row*0.62, 0.14);
+    northDoors.add(panel);
+  }
+}
+northDoors.position.set(0, 0, -7.28);
+northDoors.rotation.y = Math.PI;
+bapt.add(northDoors);
+
+// SOUTH DOORS — Andrea Pisano (1330s) - oldest, darker bronze
+const southDoors = new THREE.Group();
+southDoors.add(box(2.75, 5, 0.24, M.roof2, 0, 2.5, 0));
+for(let row=0;row<7;row++){
+  for(let col=0;col<2;col++){
+    const panel = box(1.0, 0.58, 0.05, M.ink, -0.6+col*1.2, 0.5+row*0.62, 0.14);
+    southDoors.add(panel);
+  }
+}
+southDoors.position.set(7.28, 0, 0);
+southDoors.rotation.y = Math.PI/2;
+bapt.add(southDoors);
+
+addHotspot(bapt, new THREE.Vector3(0,12,0),'bapt-octagonal');
+addHotspot(bapt, new THREE.Vector3(0,3,7.5),'bapt-doors');
+addHotspot(bapt, new THREE.Vector3(4,4.5,4),'bapt-stripes');
+addHotspot(bapt, new THREE.Vector3(0,15,0),'bapt-roof');
+bapt.position.set(2,0,22);
+addBuilding(bapt,'baptistery','Battistero di San Giovanni','Florentine Romanesque');
+
+// ============================================================
+// PALAZZO VECCHIO — peak accuracy fortified communal palace
+// ============================================================
+const palazzo = new THREE.Group();
+// Main fortress body
+palazzo.add(box(17, 14, 15, M.stone, 0, 7, 0));
+// Heavy horizontal rustication courses (every layer projects subtly)
+for(let i=0;i<10;i++){
+  palazzo.add(box(17.08, .25, 15.08, M.stoneD, 0, 0.6 + i*1.45, 0));
+}
+// Vertical breaks in rustication (quoin pattern at corners)
+for(let edge of [[-8.5, 15.04], [8.5, 15.04], [-8.5, -15.04], [8.5, -15.04]]){
+  const [x, z] = edge;
+  for(let i=0;i<6;i++){
+    palazzo.add(box(0.4, 1.2, 0.12, M.stoneD, x, 1 + i*2.2, z));
+  }
+}
+
+// === TWO-TIERED GUELPH CRENELLATIONS WITH CORBEL PROJECTION ===
+// Main cornice projection
+palazzo.add(box(18, 0.8, 16, M.stone, 0, 14.4, 0));
+palazzo.add(box(18.2, 0.5, 16.2, M.stoneD, 0, 14.9, 0));
+// Decorative arched corbels under projection (16 around perimeter)
+for(let i=0;i<14;i++){
+  const x = -8 + i*1.15;
+  palazzo.add(box(0.4, 0.4, 0.3, M.stone, x, 14.0, 7.6));
+  palazzo.add(box(0.4, 0.4, 0.3, M.stone, x, 14.0, -7.6));
+}
+for(let i=0;i<12;i++){
+  const z = -6.5 + i*1.18;
+  palazzo.add(box(0.3, 0.4, 0.4, M.stone, 8.6, 14.0, z));
+  palazzo.add(box(0.3, 0.4, 0.4, M.stone, -8.6, 14.0, z));
+}
+// Crenellations (Guelph - square)
+for(let i=0;i<10;i++){
+  for(let j=0;j<9;j++){
+    if(i===0||i===9||j===0||j===8){
+      palazzo.add(box(.7, 1.4, .7, M.stone, -7.5+i*1.65, 15.8, -6.5+j*1.625));
+    }
+  }
+}
+
+// === TORRE DI ARNOLFO — the iconic 94m tower (off-center) ===
+// Tower main shaft (slender square)
+palazzo.add(box(4.8, 22, 4.8, M.stone, -2, 16, 0));
+// Tower rustication
+for(let i=0;i<11;i++){
+  palazzo.add(box(4.85, .18, 4.85, M.stoneD, -2, 5.5 + i*1.4, 0));
+}
+// Tower upper section — wider projection for the bell chamber
+// Corbel projection brackets
+palazzo.add(box(5.6, 0.6, 5.6, M.stone, -2, 27.3, 0));
+palazzo.add(box(5.8, 0.4, 5.8, M.stoneD, -2, 27.7, 0));
+// Decorative corbels under tower projection
+for(let side of [[-2.9,2.8],[2.9,2.8],[-2.9,-2.8],[2.9,-2.8]]){
+  const [sx,sz] = side;
+  for(let i=-1;i<=1;i++){
+    palazzo.add(box(0.3, 0.4, 0.3, M.stone, -2 + sx*0.9, 26.9, sz*0.9 + i*1.0));
+  }
+}
+// Tower crenellation top
+for(let i=0;i<6;i++){
+  for(let j=0;j<6;j++){
+    if(i===0||i===5||j===0||j===5){
+      palazzo.add(box(.5, 1.1, .5, M.stone, -2 + (-2.3+i*0.92), 28.5, -2.3+j*0.92));
+    }
+  }
+}
+// Top section — bell chamber
+palazzo.add(box(3.0, 2.8, 3.0, M.stone, -2, 29.6, 0));
+// Bell chamber arches (4 sides)
+for(let face of [[0,0,1.55,0],[0,0,-1.55,Math.PI],[1.55,0,0,Math.PI/2],[-1.55,0,0,-Math.PI/2]]){
+  const [fx,fy,fz,fr] = face;
+  const g = new THREE.Group();
+  g.add(win(0.7, 1.6, 0.1, 0, 0, 0));
+  const ar = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.08, 6, 12, Math.PI), M.whiteB);
+  ar.position.set(0, 0.85, 0);
+  g.add(ar);
+  g.position.set(-2+fx, 29.6, fz);
+  g.rotation.y = fr;
+  palazzo.add(g);
+}
+// Tower spire — octagonal cone
+palazzo.add(cyl(1.2, 1.5, 0.5, 8, M.stone, -2, 31.2, 0));
+palazzo.add(cone(1.0, 3.5, 8, M.roof, -2, 33.2, 0));
+// Flagpole + flag
+palazzo.add(cyl(.06, .06, 2.2, 6, M.ink, -2, 35.9, 0));
+palazzo.add(box(1.8, 1.1, .04, M.terra, -1.15, 35.7, 0));
+
+// === TRIFORE WINDOWS — three-light arched, three regular rows ===
+for(let r=0;r<3;r++){
+  const y = 4.5 + r*3.3;
+  for(let i=0;i<5;i++){
+    const wx = -6.4 + i*3.2;
+    // recessed dark window
+    palazzo.add(win(0.9, 1.8, 0.13, wx, y, 7.55));
+    // round arch
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.09, 6, 12, Math.PI), M.whiteB);
+    arch.position.set(wx, y + 0.95, 7.56);
+    palazzo.add(arch);
+    // central column dividing into trifora (3 lights)
+    palazzo.add(box(0.1, 1.6, 0.06, M.whiteB, wx-0.25, y-0.1, 7.59));
+    palazzo.add(box(0.1, 1.6, 0.06, M.whiteB, wx+0.25, y-0.1, 7.59));
+    // sill
+    palazzo.add(box(1.1, 0.12, 0.1, M.stoneD, wx, y - 0.95, 7.57));
+    // back
+    palazzo.add(win(0.9, 1.8, 0.13, wx, y, -7.55));
+  }
+  // side windows
+  for(let i=0;i<4;i++){
+    palazzo.add(win(0.13, 1.8, 0.9, 8.55, y, -4 + i*2.7));
+    palazzo.add(win(0.13, 1.8, 0.9, -8.55, y, -4 + i*2.7));
+  }
+}
+// Massive doorway
+palazzo.add(box(2.4, 4.5, 0.3, M.woodD, 0, 2.25, 7.58));
+const palDoorArch = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.45, 16, 1, false, 0, Math.PI), M.stoneD);
+palDoorArch.rotation.z=Math.PI/2; palDoorArch.rotation.y=-Math.PI/2;
+palDoorArch.position.set(0, 4.5, 7.55);
+palazzo.add(palDoorArch);
+// Tower small windows
+[18, 21.5, 25].forEach(y=>{
+  palazzo.add(win(.6, 1.5, .1, 0, y, -2.45));
+  palazzo.add(win(.6, 1.5, .1, -4, y, -2.45));
+  palazzo.add(win(.1, 1.5, .6, -2, y, 0.45));
+  palazzo.add(win(.1, 1.5, .6, -2, y, -4.45));
+});
+
+addHotspot(palazzo, new THREE.Vector3(0,15.5,0),'pal-crenel');
+addHotspot(palazzo, new THREE.Vector3(-2,22,0),'pal-tower');
+addHotspot(palazzo, new THREE.Vector3(6,6,7.5),'pal-rustic');
+addHotspot(palazzo, new THREE.Vector3(4,8,7.7),'pal-windows');
+addHotspot(palazzo, new THREE.Vector3(-2,28,0),'pal-bellchamber');
+palazzo.position.set(-25,0,-25); palazzo.rotation.y=0.15;
+addBuilding(palazzo,'palazzo','Palazzo Vecchio','Medieval Tuscan Gothic');
+
+// ============================================================
+// CAMPANILE
+// ============================================================
+const campanile = new THREE.Group();
+campanile.add(box(4, 19, 4, M.cream, 0, 9.5, 0));
+for(let i=0;i<5;i++){
+  campanile.add(box(4.06, 0.45, 4.06, i%2===0?M.green:M.pink, 0, 2.5 + i*3.5, 0));
+  campanile.add(box(4.12, 0.12, 4.12, M.whiteB, 0, 2.85 + i*3.5, 0));
+}
+[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([cx,cz])=>{
+  campanile.add(box(.45, 19, .45, M.whiteB, cx*2.05, 9.5, cz*2.05));
+});
+campanile.add(box(4.4, 0.5, 4.4, M.whiteB, 0, 19.2, 0));
+campanile.add(box(4.6, 0.3, 4.6, M.cream, 0, 19.6, 0));
+for(let i=0;i<7;i++)for(let j=0;j<7;j++){
+  if(i===0||i===6||j===0||j===6){
+    campanile.add(box(.36, .9, .36, M.cream, -2.0+i*0.67, 20.3, -2.0+j*0.67));
+  }
+}
+campanile.add(box(3.4, 2.5, 3.4, M.ink, 0, 17.5, 0));
+[5.5, 9, 12.5, 16].forEach(y=>{
+  for(let side of [[2.05,0,0,0],[-2.05,0,0,Math.PI],[0,0,2.05,Math.PI/2],[0,0,-2.05,-Math.PI/2]]){
+    const [sx,sy,sz,rot] = side;
+    const g = new THREE.Group();
+    g.add(win(0.85, 1.7, 0.1, 0, 0, 0));
+    const pt = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.55, 3), M.whiteB);
+    pt.position.set(0, 1.0, 0.01); pt.rotation.y = Math.PI/2; pt.scale.set(1, 1, 0.4);
+    g.add(pt);
+    g.position.set(sx, y, sz);
+    g.rotation.y = rot;
+    campanile.add(g);
+  }
+});
+addHotspot(campanile, new THREE.Vector3(0,9,2.1),'campanile-marble');
+addHotspot(campanile, new THREE.Vector3(0,19.5,2.1),'campanile-crenel');
+campanile.position.set(13,0,9);
+addBuilding(campanile,'campanile','Campanile di Giotto','Tuscan Gothic');
+
+// ============================================================
+// LOGGIA DEI LANZI
+// ============================================================
+const loggia = new THREE.Group();
+loggia.add(box(15, 0.5, 9, M.stoneL, 0, 0.25, 0));
+loggia.add(box(15.5, 0.4, 9.5, M.stoneD, 0, 0.65, 0));
+for(let i=-1;i<=1;i++){
+  const x = i*4.5;
+  loggia.add(box(1.2, 5, 1.2, M.stoneL, x-2.2, 2.5, 4.0));
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.35, 8, 18, Math.PI), M.stone);
+  arch.position.set(x, 5, 4.0);
+  loggia.add(arch);
+  const archTop = new THREE.Mesh(new THREE.CylinderGeometry(1.95, 1.95, 0.7, 18, 1, false, 0, Math.PI), M.stone);
+  archTop.rotation.z = Math.PI/2; archTop.rotation.y = -Math.PI/2;
+  archTop.position.set(x, 5, 4.0);
+  loggia.add(archTop);
+  loggia.add(sph(0.25, 12, M.gold, x+1.5, 6.0, 4.0));
+}
+loggia.add(box(1.2, 5, 1.2, M.stoneL, 4.7, 2.5, 4.0));
+loggia.add(box(15, 5, 0.5, M.stone, 0, 2.5, -4.0));
+loggia.add(box(16, 0.7, 10, M.stone, 0, 5.5, 0));
+loggia.add(box(15.5, 0.4, 9.5, M.stoneD, 0, 5.85, 0));
+for(let i=-3;i<=3;i++){
+  loggia.add(box(0.18, 0.9, 0.18, M.stoneD, i*1.2, 6.5, 4.6));
+}
+function statue(x, z, c=0xC7B58D){
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({color:c, roughness:.85});
+  g.add(box(0.85, 0.7, 0.85, M.stoneD, 0, 0.35, 0));
+  g.add(cyl(0.22, 0.32, 1.5, 12, mat, 0, 1.45, 0));
+  g.add(box(0.55, 0.18, 0.32, mat, 0, 2.2, 0));
+  g.add(sph(0.19, 14, mat, 0, 2.45, 0));
+  g.position.set(x, 0.4, z);
+  return g;
+}
+[-4,0,4].forEach(x=>loggia.add(statue(x,0.5,0xB89863)));
+addHotspot(loggia, new THREE.Vector3(0,5,4.5),'loggia-arches');
+loggia.position.set(-15,0,-39); loggia.rotation.y=0.15;
+addBuilding(loggia,'loggia','Loggia dei Lanzi','Late Gothic transitional');
+
+// ============================================================
+// PONTE VECCHIO + ARNO
+// ============================================================
+const arno = new THREE.Mesh(new THREE.PlaneGeometry(280,28), M.water);
+arno.rotation.x=-Math.PI/2; arno.position.set(0,0.06,-58); arno.receiveShadow=true;
+scene.add(arno);
+for(let i=0;i<26;i++){
+  const r = new THREE.Mesh(new THREE.PlaneGeometry(1.5+Math.random()*1.5, .18), new THREE.MeshBasicMaterial({color:0xA8B9C0,transparent:true,opacity:.45}));
+  r.rotation.x=-Math.PI/2; r.position.set(-100+i*9+Math.random()*5,.08,-58+(Math.random()*4-2));
+  scene.add(r);
+}
+const ponte = new THREE.Group();
+ponte.add(box(24, 1.8, 7.5, M.stoneL, 0, 1.8, 0));
+ponte.add(box(24.1, 0.3, 7.6, M.stoneD, 0, 2.85, 0));
+for(let i=-1;i<=1;i++){
+  const x = i*7.5;
+  ponte.add(box(2.4, 2, 8, M.stoneD, x-2.5, 1, 0));
+  const arch = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 8, 18, 1, false, 0, Math.PI), M.stoneD);
+  arch.rotation.z=Math.PI/2; arch.rotation.y=Math.PI/2; arch.position.set(x, 1.2, 0);
+  arch.scale.y = 0.85;
+  ponte.add(arch);
+  ponte.add(box(0.5, 0.6, 0.4, M.stoneL, x, 3.0, 4.05));
+  ponte.add(box(0.5, 0.6, 0.4, M.stoneL, x, 3.0, -4.05));
+}
+ponte.add(box(2.4, 2, 8, M.stoneD, 9.5, 1, 0));
+const shopColors = [M.cream, M.cream2, M.parchment, M.cream, M.cream2, M.parchment];
+const shopRoofs = [M.terra, M.roof, M.terra, M.roof, M.terra, M.roof];
+for(let i=0;i<6;i++){
+  const w = 3.3 + (i%2===0?0.2:-0.2);
+  const h = 3.2 + (i%3===0?0.4:0);
+  const x = -9.5 + i*3.5;
+  ponte.add(box(w, h, 5.5, shopColors[i], x, 1.8+0.9+h/2, 0));
+  ponte.add(box(w+0.6, h*0.5, 6, shopColors[(i+1)%6], x, 1.8+0.9+h+h*0.25, 0));
+  ponte.add(box(w+0.8, 0.5, 6.2, shopRoofs[i], x, 1.8+0.9+h+h*0.5+0.3, 0));
+  ponte.add(win(0.7, 1.0, .12, x, 1.8+0.9+h*0.4, 2.78));
+  ponte.add(win(0.45, 0.8, .12, x, 1.8+0.9+h+h*0.25, 3.05));
+}
+ponte.add(box(24, 1.8, 1.6, M.cream2, 0, 8.5, 3.8));
+ponte.add(box(24.2, 0.4, 1.7, M.terraD, 0, 9.5, 3.8));
+for(let i=0;i<10;i++){
+  ponte.add(win(0.42, 0.6, .1, -10.5 + i*2.4, 8.5, 4.45));
+}
+addHotspot(ponte, new THREE.Vector3(0,8.5,4.0),'ponte-vasari');
+addHotspot(ponte, new THREE.Vector3(0,1.8,4),'ponte-arches');
+ponte.position.set(-3,0,-58);
+addBuilding(ponte,'ponte','Ponte Vecchio','Medieval segmental');
+
+// ============================================================
+// OSPEDALE DEGLI INNOCENTI - Brunelleschi
+// ============================================================
+const osp = new THREE.Group();
+osp.add(box(30, 9.5, 8.5, M.parchment, 0, 4.75, 0));
+osp.add(box(30, 2.4, 8.5, M.cream, 0, 10.7, 0));
+osp.add(box(30.2, .3, 8.6, M.pietraD, 0, 9.5, 0));
+osp.add(box(30.4, .4, 8.7, M.pietraD, 0, 12, 0));
+osp.add(box(31, .6, 9.2, M.roof, 0, 12.3, 0));
+const archCount=9, archSpan=3.0, lz=4.3;
+for(let i=0;i<archCount;i++){
+  const x = -((archCount-1)/2)*archSpan + i*archSpan;
+  osp.add(cyl(.36, .38, .25, 16, M.pietra, x, 0.125, lz));
+  osp.add(cyl(.23, .27, 4.5, 16, M.pietra, x, 2.5, lz));
+  osp.add(cyl(.42, .27, .55, 16, M.pietra, x, 5.05, lz));
+}
+for(let i=0;i<archCount-1;i++){
+  const x = -((archCount-1)/2)*archSpan + i*archSpan + archSpan/2;
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(archSpan/2 - 0.05, 0.18, 8, 18, Math.PI), M.pietra);
+  arch.position.set(x, 5.35, lz);
+  osp.add(arch);
+  // Della Robbia tondi
+  const tondoBg = new THREE.Mesh(new THREE.CircleGeometry(.62, 24), M.drobbia);
+  tondoBg.position.set(x, 7.8, lz+.04);
+  osp.add(tondoBg);
+  const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.67, 0.09, 6, 24), M.greenL);
+  wreath.position.set(x, 7.8, lz+.05);
+  osp.add(wreath);
+  const innerBlue = new THREE.Mesh(new THREE.CircleGeometry(.5, 20), M.drobbiaL);
+  innerBlue.position.set(x, 7.8, lz+.045);
+  osp.add(innerBlue);
+  const infant = new THREE.Mesh(new THREE.CircleGeometry(.32, 16), M.white);
+  infant.position.set(x, 7.8, lz+.06);
+  osp.add(infant);
+}
+osp.add(box(28, .25, 1.8, M.pietraD, 0, .125, lz+.6));
+osp.add(box(28, .5, 1.8, M.pietra, 0, .25, lz+1.6));
+for(let i=0;i<archCount-1;i++){
+  const x = -((archCount-1)/2)*archSpan + i*archSpan + archSpan/2;
+  osp.add(win(.65, 1.5, .12, x, 10.7, lz+.03));
+  const ped = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.4, 3), M.pietra);
+  ped.position.set(x, 11.7, lz+.03); ped.rotation.y = Math.PI/2; ped.scale.set(1, 1, 0.3);
+  osp.add(ped);
+}
+osp.add(box(2.0, 3.2, 0.2, M.woodD, 0, 1.6, lz+0.06));
+addHotspot(osp, new THREE.Vector3(0,5,5),'osp-loggia');
+addHotspot(osp, new THREE.Vector3(-9,7.8,5),'osp-tondi');
+addHotspot(osp, new THREE.Vector3(9,4.5,5),'osp-columns');
+osp.position.set(-32,0,26); osp.rotation.y=-0.05;
+addBuilding(osp,'ospedale','Ospedale degli Innocenti','Early Renaissance · Brunelleschi');
+
+// ============================================================
+// SANTA MARIA NOVELLA — Alberti facade
+// ============================================================
+const smn = new THREE.Group();
+smn.add(box(14, 12.5, 30, M.parchment, 0, 6.25, 0));
+smn.add(box(5.5, 7.5, 30, M.parchment, -9.75, 3.75, 0));
+smn.add(box(5.5, 7.5, 30, M.parchment, 9.75, 3.75, 0));
+smn.add(box(14.5, .5, 30.5, M.terraD, 0, 12.75, 0));
+smn.add(box(11.5, .5, 30.5, M.terra, 0, 13.1, 0));
+const facadeZ = 15.05;
+smn.add(box(14.1, 12.5, .3, M.whiteB, 0, 6.25, facadeZ));
+const smnPedShape = new THREE.Shape();
+smnPedShape.moveTo(-4, 0); smnPedShape.lineTo(4, 0); smnPedShape.lineTo(0, 2.5); smnPedShape.lineTo(-4, 0);
+const smnPedGeom = new THREE.ExtrudeGeometry(smnPedShape, {depth:0.3, bevelEnabled:false});
+const smnPed = new THREE.Mesh(smnPedGeom, M.whiteB);
+smnPed.position.set(0, 13, facadeZ); smnPed.castShadow=true;
+smn.add(smnPed);
+// THE FAMOUS VOLUTES
+for(let side of [-1, 1]){
+  const volute = new THREE.Mesh(new THREE.TorusGeometry(1.8, 0.35, 8, 16, Math.PI), M.whiteB);
+  volute.position.set(side*5.5, 9.5, facadeZ+.05);
+  volute.rotation.z = side<0 ? 0 : Math.PI;
+  smn.add(volute);
+}
+function inlay(x,y,w,h){smn.add(box(w,h,.06,M.green,x,y,facadeZ+.16))}
+inlay(-4, 3.5, 2.4, 5.5); inlay(4, 3.5, 2.4, 5.5); inlay(0, 3.5, 3.5, 5.5);
+smn.add(box(2, 4.2, .3, M.woodD, 0, 2.1, facadeZ+.16));
+smn.add(box(14.2, 0.5, 0.5, M.green, 0, 7.8, facadeZ+.08));
+inlay(0, 11, 4.5, 4);
+const smnOculus = new THREE.Mesh(new THREE.CircleGeometry(1.2, 24), M.green);
+smnOculus.position.set(0, 11, facadeZ+.20);
+smn.add(smnOculus);
+addHotspot(smn, new THREE.Vector3(5.5,9.5,facadeZ+0.6),'smn-volutes');
+addHotspot(smn, new THREE.Vector3(0,13,facadeZ+0.6),'smn-pediment');
+addHotspot(smn, new THREE.Vector3(-4,4,facadeZ+0.6),'smn-inlay');
+smn.position.set(-50,0,-2); smn.rotation.y=0.4;
+addBuilding(smn,'smnovella','Santa Maria Novella','Early Renaissance facade · Alberti');
+
+// ============================================================
+// PALAZZO MEDICI-RICCARDI - Michelozzo
+// ============================================================
+const medici = new THREE.Group();
+medici.add(box(24, 16, 15, M.cream, 0, 8, 0));
+for(let i=0;i<5;i++){
+  medici.add(box(24.1, .3, 15.1, M.stoneD, 0, 0.75 + i*0.85, 0));
+  if(i%2===0) medici.add(box(24.2, .4, 15.2, M.rustD, 0, 0.75 + i*0.85, 0));
+}
+for(let i=0;i<4;i++){
+  medici.add(box(24.05, .18, 15.05, M.rust, 0, 5.5 + i*1.3, 0));
+}
+medici.add(box(24, 3.5, 15, M.cream2, 0, 12.5, 0));
+medici.add(box(26, 1.4, 17, M.stoneL, 0, 16.3, 0));
+medici.add(box(26.5, 0.5, 17.5, M.stoneD, 0, 17.0, 0));
+medici.add(box(25, 0.5, 16, M.roof2, 0, 17.3, 0));
+for(let r=0;r<2;r++){
+  const y = 5 + r*4.5;
+  for(let i=-3;i<=3;i++){
+    if(r===0 && i===0) continue;
+    medici.add(box(1.4, 2.0, 0.15, M.ink, i*3, y, 7.58));
+    medici.add(box(0.12, 1.7, 0.07, M.pietra, i*3, y-0.1, 7.61));
+    const arch1 = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.06, 6, 12, Math.PI), M.pietra);
+    arch1.position.set(i*3 - 0.35, y+0.6, 7.62);
+    medici.add(arch1);
+    const arch2 = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.06, 6, 12, Math.PI), M.pietra);
+    arch2.position.set(i*3 + 0.35, y+0.6, 7.62);
+    medici.add(arch2);
+    medici.add(box(1.4, 2.0, 0.15, M.ink, i*3, y, -7.58));
+  }
+}
+medici.add(box(2.8, 5, 0.3, M.woodD, 0, 2.5, 7.6));
+const medDoorArch = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.2, 8, 16, Math.PI), M.stoneD);
+medDoorArch.position.set(0, 5, 7.6);
+medici.add(medDoorArch);
+medici.add(sph(0.5, 16, M.gold2, 0, 9, 7.65));
+addHotspot(medici, new THREE.Vector3(0, 16.8, 7),'med-cornice');
+addHotspot(medici, new THREE.Vector3(9, 3, 7.5),'med-rustication');
+addHotspot(medici, new THREE.Vector3(-9, 9, 7.5),'med-rhythm');
+medici.position.set(22, 0, 32); medici.rotation.y=-0.15;
+addBuilding(medici,'medici','Palazzo Medici-Riccardi','Early Renaissance · Michelozzo');
+
+// ============================================================
+// SANTA CROCE - Gothic
+// ============================================================
+const sc = new THREE.Group();
+sc.add(box(15, 12, 34, M.parchment, 0, 6, 0));
+sc.add(box(6, 8, 34, M.parchment, -10.5, 4, 0));
+sc.add(box(6, 8, 34, M.parchment, 10.5, 4, 0));
+sc.add(box(26, 11, 9, M.parchment, 0, 5.5, -10));
+sc.add(box(15.5, 0.5, 34.5, M.terraD, 0, 12.2, 0));
+sc.add(box(13, 0.5, 34.5, M.terra, 0, 12.5, 0));
+sc.add(box(15.1, 12, .3, M.parchment, 0, 6, 17.05));
+const scGableShape = new THREE.Shape();
+scGableShape.moveTo(-8, 0); scGableShape.lineTo(8, 0); scGableShape.lineTo(0, 5); scGableShape.lineTo(-8, 0);
+const scGableGeom = new THREE.ExtrudeGeometry(scGableShape, {depth:0.3, bevelEnabled:false});
+const scGable = new THREE.Mesh(scGableGeom, M.parchment);
+scGable.position.set(0, 12, 17.05); scGable.castShadow=true;
+sc.add(scGable);
+[2, 5, 8, 11].forEach((y,i)=>{
+  sc.add(box(15.2, 0.18, 0.06, i%2===0?M.green:M.pinkL, 0, y, 17.21));
+});
+const scR = new THREE.Mesh(new THREE.CircleGeometry(1.7, 24), M.gold2);
+scR.position.set(0, 8.5, 17.22);
+sc.add(scR);
+for(let i=0;i<12;i++){
+  const r = new THREE.Mesh(new THREE.BoxGeometry(.1, 3.2, .04), M.stoneD);
+  r.rotation.z = i*Math.PI/12;
+  r.position.set(0, 8.5, 17.24);
+  sc.add(r);
+}
+for(let i=-1;i<=1;i++){
+  if(i===0) continue;
+  sc.add(win(.85, 2.5, .15, i*3, 5.5, 17.06));
+  const pt = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.2, 3), M.parchment);
+  pt.position.set(i*3, 7.4, 17.07); pt.rotation.y = Math.PI/2; pt.scale.set(1, 1, 0.3);
+  sc.add(pt);
+}
+sc.add(box(2.6, 4.5, .25, M.woodD, 0, 2.25, 17.18));
+const scDoorPt = new THREE.Mesh(new THREE.ConeGeometry(1.4, 1.5, 3), M.parchment);
+scDoorPt.position.set(0, 5.25, 17.19); scDoorPt.rotation.y = Math.PI/2; scDoorPt.scale.set(1, 1, 0.3);
+sc.add(scDoorPt);
+for(let z=-14;z<=14;z+=3.5){
+  sc.add(win(.55, 1.9, .1, -13.55, 4.5, z));
+  sc.add(win(.55, 1.9, .1, 13.55, 4.5, z));
+}
+sc.add(box(3.2, 18, 3.2, M.parchment, 9, 9, -11));
+sc.add(cone(2.5, 4.5, 4, M.roof, 9, 20.25, -11));
+addHotspot(sc, new THREE.Vector3(3,7.5,17.5),'sc-pointed');
+addHotspot(sc, new THREE.Vector3(0,8.5,17.6),'sc-rose');
+addHotspot(sc, new THREE.Vector3(0,14,17.5),'sc-vs-renaissance');
+sc.position.set(40,0,-10); sc.rotation.y=-0.5;
+addBuilding(sc,'santacroce','Basilica di Santa Croce','Italian Gothic');
+
+// ============================================================
+// PALAZZO PITTI
+// ============================================================
+const pitti = new THREE.Group();
+pitti.add(box(38, 19, 13, M.rust, 0, 9.5, 0));
+for(let i=0;i<11;i++){
+  pitti.add(box(38.1, .35, 13.1, M.rustD, 0, 0.8 + i*1.7, 0));
+}
+for(let r=0;r<3;r++){
+  const y = 4 + r*5.5;
+  for(let i=-3;i<=3;i++){
+    if(i===0 && r===0) continue;
+    pitti.add(win(1.0, 2.3, .14, i*5.4, y, 6.58));
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.13, 6, 14, Math.PI), M.stoneD);
+    arch.position.set(i*5.4, y+1.15, 6.59);
+    pitti.add(arch);
+    pitti.add(win(1.0, 2.3, .14, i*5.4, y, -6.58));
+  }
+}
+for(let i=-1;i<=1;i++){
+  const x = i*3.5;
+  pitti.add(box(2.6, 4.5, 0.25, M.ink, x, 2.25, 6.6));
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.18, 8, 16, Math.PI), M.stoneD);
+  arch.position.set(x, 4.5, 6.6);
+  pitti.add(arch);
+  pitti.add(box(2.4, 4.4, 0.15, M.woodD, x, 2.2, 6.62));
+}
+pitti.add(box(39, 1, 14, M.stoneL, 0, 19.5, 0));
+pitti.add(box(39.4, 0.6, 14.4, M.stoneD, 0, 20.1, 0));
+addHotspot(pitti, new THREE.Vector3(11, 9, 7),'pitti-rustic');
+addHotspot(pitti, new THREE.Vector3(0, 4, 7),'pitti-arches');
+addHotspot(pitti, new THREE.Vector3(-11, 14, 7),'pitti-mass');
+pitti.position.set(-10,0,-92); pitti.rotation.y=0.05;
+addBuilding(pitti,'pitti','Palazzo Pitti','Renaissance rusticated');
+
+// Scattered period houses for context
+function house(x,z,w,d,h,body,roof,rot){
+  const g = new THREE.Group();
+  g.add(box(w,h,d,body,0,h/2,0));
+  g.add(box(w+.4,.5,d+.4,roof,0,h+.25,0));
+  g.add(box(w+.18,.14,d+.18,M.stoneD,0,h-.12,0));
+  g.add(win(.55,.95,.1,-w*.25,h*.62,d/2+.01));
+  g.add(win(.55,.95,.1,w*.25,h*.62,d/2+.01));
+  if(h>3.5) g.add(win(.55,.95,.1,0,h*.32,d/2+.01));
+  g.add(box(.75,1.5,.12,M.woodD,0,.75,d/2+.01));
+  g.position.set(x,0,z); g.rotation.y=rot;
+  return g;
+}
+[[18,42],[24,40],[-12,38],[-6,40],[-18,44],[-22,40],[30,42],
+ [40,8],[44,-8],[22,-44],[30,-40],[-60,-12],[-58,16],[-44,42],
+ [-40,-36],[-50,-46],[-2,42],[42,18],[-62,26],[16,-40],[-46,-15],
+ [50,-28],[-66,-38],[44,-46],[36,4],[-56,40]].forEach(([x,z])=>{
+  scene.add(house(x,z,3+Math.random()*1.5,3+Math.random()*1.5,3.4+Math.random()*2.2,
+    Math.random()<.5?M.cream:M.cream2, Math.random()<.5?M.terra:M.roof, Math.random()*Math.PI*2));
+});
+
+// ============================================================
+// FIRST-PERSON POINTER LOCK
+// ============================================================
+let yaw=-0.6, pitch=-0.15;
+camera.rotation.set(pitch,yaw,0);
+const velocity = new THREE.Vector3();
+const ACCEL=70, FRICTION=8, MAX_SPEED=14, SPRINT_SPEED=32;
+let targetFov=72;
+let flyMode = true;
+const EYE_HEIGHT = 1.7;
+
+const keys={};
+let pointerLocked = false;
+const hintPill = document.getElementById('hintPill');
+const crosshair = document.getElementById('crosshair');
+const targetLabel = document.getElementById('targetLabel');
+const tlName = document.getElementById('tlName');
+const tlMeta = document.getElementById('tlMeta');
+
+renderer.domElement.addEventListener('click', (e)=>{
+  if(!pointerLocked && !modalShown && document.getElementById('welcome').style.display==='none'){
+    renderer.domElement.requestPointerLock();
+  }
+});
+
+document.addEventListener('pointerlockchange', ()=>{
+  pointerLocked = (document.pointerLockElement === renderer.domElement);
+  document.body.classList.toggle('locked', pointerLocked);
+  if(!pointerLocked){
+    targetLabel.classList.remove('show');
+    crosshair.classList.remove('targeting');
+  }
+});
+
+document.addEventListener('mousemove', e=>{
+  if(pointerLocked){
+    const sens = 0.0022 * (camera.fov/72);
+    yaw -= e.movementX * sens;
+    pitch -= e.movementY * sens;
+    pitch = Math.max(-Math.PI/2+0.05, Math.min(Math.PI/2-0.05, pitch));
+  }
+});
+
+document.addEventListener('mousedown', e=>{
+  if(pointerLocked && e.button === 0){
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2(0,0), camera);
+    const dh = ray.intersectObjects(detailHotspots.map(d=>d.mesh), false);
+    if(dh.length){
+      let o = dh[0].object;
+      if(o.userData.detailId){ openDetail(o.userData.detailId); return; }
+    }
+    const bh = ray.intersectObjects(buildings.map(b=>b.group), true);
+    if(bh.length){
+      let o = bh[0].object;
+      while(o && !o.userData.buildingId) o = o.parent;
+      if(o){ openBuildModal(o.userData.buildingId); }
+    }
+  }
+});
+
+renderer.domElement.addEventListener('wheel',e=>{
+  e.preventDefault();
+  targetFov += e.deltaY*0.04;
+  targetFov = Math.max(28, Math.min(95, targetFov));
+}, {passive:false});
+
+addEventListener('keydown',e=>{
+  keys[e.code]=true;
+  if(e.code==='KeyH') document.body.classList.toggle('hide-hud');
+  if(e.code==='KeyR') document.getElementById('resetBtn').click();
+  if(e.code==='KeyF'){
+    flyMode = !flyMode;
+    if(!flyMode) velocity.y = 0;
+  }
+  if(e.code==='Space') e.preventDefault();
+});
+addEventListener('keyup',e=>{keys[e.code]=false});
+
+const targetRay = new THREE.Raycaster();
+let lastTarget = null;
+function updateTargeting(){
+  if(!pointerLocked || modalShown){
+    if(lastTarget){ targetLabel.classList.remove('show'); crosshair.classList.remove('targeting'); lastTarget=null; }
+    return;
+  }
+  targetRay.setFromCamera(new THREE.Vector2(0,0), camera);
+  const dh = targetRay.intersectObjects(detailHotspots.map(d=>d.mesh), false);
+  if(dh.length){
+    const id = dh[0].object.userData.detailId;
+    const det = DETAILS[id];
+    if(det){
+      if(lastTarget !== id){
+        tlName.textContent = det.name;
+        tlMeta.textContent = `Annotation · ${det.eyebrow}`;
+        targetLabel.classList.add('show');
+        crosshair.classList.add('targeting');
+        lastTarget = id;
+      }
+      return;
+    }
+  }
+  const bh = targetRay.intersectObjects(buildings.map(b=>b.group), true);
+  if(bh.length){
+    let o = bh[0].object;
+    while(o && !o.userData.buildingId) o = o.parent;
+    if(o){
+      const id = o.userData.buildingId;
+      if(lastTarget !== id){
+        const b = buildings.find(x=>x.id===id);
+        tlName.textContent = b.label;
+        tlMeta.textContent = b.style;
+        targetLabel.classList.add('show');
+        crosshair.classList.add('targeting');
+        lastTarget = id;
+      }
+      return;
+    }
+  }
+  if(lastTarget){
+    targetLabel.classList.remove('show');
+    crosshair.classList.remove('targeting');
+    lastTarget = null;
+  }
+}
+
+function updateHint(){
+  const shouldShow = !pointerLocked && !modalShown
+    && document.getElementById('welcome').style.display === 'none'
+    && !document.body.classList.contains('hide-hud');
+  hintPill.classList.toggle('show', shouldShow);
+}
+
+// ============================================================
+// DETAIL & BUILDING CONTENT
+// ============================================================
+const DETAILS = {
+  'duomo-dome':{name:"The Cupola",roman:'cupola maggiore',eyebrow:'Brunelleschi · 1420—1436',
+    lede:"The first dome of monumental scale built without temporary wooden centring. Brunelleschi's solution remains a touchstone in the history of construction.",
+    points:["<b>Diameter:</b> 45.5 m / 149 ft interior; 54.8 m / 180 ft exterior.","<b>Height to lantern:</b> 114.5 m.","<b>Construction:</b> 1420—1436 (lantern completed 1471).","<b>Material:</b> over four million bricks, with embedded stone and iron tension chains.","Largest masonry dome in the world to the present day."]},
+  'duomo-drum':{name:'Octagonal Drum',roman:'tamburo',eyebrow:'inherited form, c. 1400',
+    lede:"The eight-sided base on which the cupola rests, pierced by circular oculi. This shape defined Brunelleschi's solution.",
+    points:["Eight-sided drum, c. 13 m in height.","Forced the cupola to be octagonal in cross-section rather than truly hemispherical.","From most viewing angles the cupola reads as round; the octagonal geometry is revealed only at close range."]},
+  'duomo-ribs':{name:'Marble Costoloni',roman:'costoloni',eyebrow:'eight ribs',
+    lede:"The eight white marble ribs are structural as well as ornamental, channeling vertical thrust to the corners of the octagonal drum.",
+    points:["Two <b>major</b> ribs and six <b>intermediate</b> ribs, one at each vertex of the octagon.","Concealed within the cupola are <b>four wooden chains and one iron chain</b>, wrapped horizontally to resist outward hoop stress.","The <em>spinapesce</em> (herringbone) brickwork of the inner shell distributes load between the ribs."]},
+  'duomo-lantern':{name:'Marble Lantern',roman:'lanterna',eyebrow:'completed 1471',
+    lede:"The marble lantern, weighing approximately 750 tons, was designed by Brunelleschi but executed only after his death.",
+    points:["Designed by Brunelleschi; constructed 1446—1471 under Verrocchio.","Approximate weight: 750 tons — sufficient to pre-stress the cupola and lock its ribs in compression.","The golden ball on top was placed in 1471 by Andrea del Verrocchio. A young Leonardo da Vinci, an apprentice in his workshop, helped engineer the lifting mechanism."]},
+  'duomo-facade':{name:'Neo-Gothic Facade',roman:'la facciata',eyebrow:'De Fabris · 1871—1887',
+    lede:"The polychrome marble facade was added in the 19th century, completing a program that had remained unfinished since 1296.",
+    points:["The original facade by Arnolfo di Cambio was dismantled in 1587 and never replaced.","The current facade (1871—1887) is the work of Emilio De Fabris.","Uses the same Carrara/Prato/Maremma tricolour marble as the rest of the complex."]},
+  'duomo-rose':{name:'Rose Window',roman:'rosone',eyebrow:'radial tracery',
+    lede:"A traditional Gothic rose window — radial stone tracery holding stained glass.",
+    points:["Rose windows are conventionally read as iconographic emblems of the Virgin Mary.","The window's geometry (a circle within a circle) symbolizes the perfection of heaven.","Sixteen radial spokes divide the rose into sections."]},
+  'duomo-marble':{name:'Tricolour Marble',roman:'opera in marmo',eyebrow:'Carrara · Prato · Maremma',
+    lede:"The three marbles that define Florentine ecclesiastical architecture, each drawn from a distinct Tuscan quarry.",
+    points:["<b>White</b> Carrara marble (north-west Tuscany).","<b>Green</b> serpentine from Prato.","<b>Pink</b> marble from the Maremma region.","All three quarries are still active to the present day."]},
+  'campanile-marble':{name:'Tricolour Banding',roman:'fasce policrome',eyebrow:'unified with the cathedral',
+    lede:"The campanile employs the same Carrara-Prato-Maremma marble palette as the cathedral.",
+    points:["Decorated with 56 marble relief panels and 16 statues, including works by Donatello.","The lower panels depict the 'Genesis of Man'.","Giotto's original design called for a spire; the present flat platform is Talenti's revision."]},
+  'campanile-crenel':{name:'Crenellated Crown',roman:'merlatura',eyebrow:'civic Gothic conclusion',
+    lede:"The flat crenellated platform is a vestige of medieval civic-Gothic practice.",
+    points:["84.7 m in height.","414 steps to the summit.","Designed by Giotto (1334), continued by Andrea Pisano, completed by Francesco Talenti."]},
+  'bapt-octagonal':{name:'Octagonal Plan',roman:'pianta ottagonale',eyebrow:'symbolic geometry',
+    lede:"The Baptistery's eight-sided plan reflects medieval Christian symbolism: baptism as the eighth day, the day of resurrection.",
+    points:["The oldest standing structure in central Florence (current building: 11th—12th century).","The octagon was understood as a transitional figure between the square (terrestrial) and the circle (celestial).","Many Renaissance Florentines believed the building to be a converted Roman temple — a belief that justified its imitation as 'classical' architecture."]},
+  'bapt-doors':{name:'Gates of Paradise',roman:'Porte del Paradiso',eyebrow:'Ghiberti · 1425—1452',
+    lede:"The east doors — 28 years of labour, ten gilded bronze panels of Old Testament scenes. Michelangelo gave them their famous name.",
+    points:["Cast and gilded 1425—1452 in Ghiberti's workshop.","Among the earliest applications of Brunelleschi's linear perspective in bronze relief.","The <b>north doors</b> (1403—1424), also Ghiberti's, were the prize Brunelleschi <em>lost</em> in 1401 — the loss that turned him toward architecture.","The originals are now in the Museo dell'Opera del Duomo; gilded replicas occupy the building."]},
+  'bapt-stripes':{name:'Geometric Marble',roman:'opus marmoreum',eyebrow:'Florentine Romanesque',
+    lede:"The strict geometric paneling in white Carrara and green Prato serpentine is the Romanesque precursor to the polychrome marble tradition of Florence.",
+    points:["Dante was baptized here. He calls it 'il mio bel San Giovanni' (Inferno XIX).","Its clean geometric ornament deeply informed Brunelleschi's own aesthetic.","Believed in the Renaissance to be a converted Roman temple."]},
+  'bapt-roof':{name:'Pyramidal Roof',roman:'piramide ottagonale',eyebrow:'octagonal lantern',
+    lede:"The pyramidal roof consists of eight triangular segments converging to a small octagonal lantern.",
+    points:["The roof predates the cathedral's dome by approximately 300 years.","Brunelleschi studied this roof's geometry and termination as a precedent for his own.","The crowning lantern is in turn echoed by the lantern of Brunelleschi's cupola opposite."]},
+  'pal-crenel':{name:'Two-Tiered Battlements',roman:'merlatura guelfa',eyebrow:'partisan masonry',
+    lede:"Palazzo Vecchio is a fortified communal palace, designed for the political and military defense of the republic.",
+    points:["The square 'Guelph' crenellation marks the building as pro-papal — Florence's dominant faction.","Swallowtail 'Ghibelline' crenellations would signify the pro-imperial faction.","Architectural ornament functioned as explicit political signaling in medieval Italy."]},
+  'pal-tower':{name:'Torre di Arnolfo',roman:'campanile civico',eyebrow:'94 metres of authority',
+    lede:"The tower of Arnolfo asserts the authority of the republic — visible from every quarter of the city and from the surrounding hills.",
+    points:["Off-centre: the tower stands on the foundations of an earlier 13th-century tower belonging to a defeated noble family.","The bell sounded assembly, alarm, and curfew across the city.","Galileo employed it briefly as an observation platform."]},
+  'pal-rustic':{name:'Rusticated Stonework',roman:'bugnato rustico',eyebrow:'antique technique revived',
+    lede:"The deeply channeled rusticated facade was rediscovered from Roman antiquity and applied here at civic scale.",
+    points:["The technique passed from Palazzo Vecchio into private Renaissance palaces.","Intended to evoke <em>antiquitas</em>: continuity with the ancient Roman world.","Functioned as ornament, defense, and political claim simultaneously."]},
+  'pal-windows':{name:'Trifora Windows',roman:'finestre a trifora',eyebrow:'three-light',
+    lede:"The three-light arched windows are organized in three regular horizontal rows.",
+    points:["Each opening is divided into three lights by slender colonnettes.","The pointed-arch tradition is replaced here by round arches — proto-Renaissance.","The triple-light form derives from Romanesque precedents."]},
+  'pal-bellchamber':{name:'Tower Bell Chamber',roman:'cella campanaria',eyebrow:'open arches',
+    lede:"The top of the tower features open arched windows on all four sides, designed to project the sound of the bells across Florence.",
+    points:["The main bell of Palazzo Vecchio, the 'Martinella', sounded for war, assembly, and curfew.","Its toll could be heard across the entire walled city.","The bell still rings on major civic occasions."]},
+  'loggia-arches':{name:'Roman Round Arches',roman:'archi a tutto sesto',eyebrow:'1376—1382',
+    lede:"Built before Brunelleschi's Ospedale, the Loggia employs round Roman arches — evidence Florence was already turning toward antiquity prior to the Renaissance proper.",
+    points:["Originally an open assembly platform for civic ceremonies.","From the late 16th century onward, repurposed as an outdoor sculpture gallery.","Houses Cellini's <em>Perseus</em> (1545) and Giambologna's <em>Rape of the Sabine Women</em> (1583)."]},
+  'osp-loggia':{name:"Brunelleschi's Arcade",roman:'loggia',eyebrow:'1419—1427',
+    lede:"This nine-bay loggia is widely regarded as the first true work of Renaissance architecture.",
+    points:["Commissioned in 1419 by the Arte della Seta (silk weavers' guild).","Function: foundling hospital — among the first secular institutions in Europe dedicated to abandoned children.","After roughly nine centuries of Gothic, this facade returns to round Roman arches on Corinthian columns, beneath an unbroken horizontal cornice.","Arch span equals column height in 1:1 ratio — deliberate musical-harmonic proportion."]},
+  'osp-tondi':{name:'Della Robbia Tondi',roman:'tondi invetriati',eyebrow:'Andrea della Robbia · 1487',
+    lede:"The blue-glazed terracotta medallions above the arches are by Andrea della Robbia, added in 1487. Each depicts a swaddled infant.",
+    points:["Glazed terracotta was an emerging Renaissance medium — colour that resisted weathering.","The infants are emblematic of the institution's purpose.","Sculpture integrated into the architectural program — a Renaissance practice without medieval precedent."]},
+  'osp-columns':{name:'Corinthian Columns',roman:'colonne corinzie',eyebrow:'pietra serena',
+    lede:"Brunelleschi employs the most ornate of the classical orders — Corinthian — to mark this building as serious classical architecture.",
+    points:["The three classical orders: <b>Doric</b> (sober), <b>Ionic</b> (volutes), <b>Corinthian</b> (acanthus leaves).","Brunelleschi studied actual Roman ruins to derive his proportions.","Each shaft is a single piece of <em>pietra serena</em>, grey Tuscan sandstone."]},
+  'smn-volutes':{name:'Volutes',roman:'volute',eyebrow:'Alberti · 1470',
+    lede:"Alberti's solution to mediating between a tall central nave and lower side aisles. His volutes — paired marble scrolls — became the standard solution for the next 400 years.",
+    points:["The first systematic use of volutes to join unequal stories of a church facade.","Imitated across Italy and Europe — most famously by Vignola at the Gesù in Rome (1568), the template for Counter-Reformation church facades.","Demonstrate Alberti's theoretical principle: every architectural form must resolve into proportional harmony."]},
+  'smn-pediment':{name:'Classical Pediment',roman:'frontone',eyebrow:'temple front on a church',
+    lede:"The triangular pediment crowning the upper story is a deliberate quotation of the Roman temple front.",
+    points:["The Roman temple-front gesture becomes the standard Renaissance ecclesiastical motif from this point forward.","Alberti's <em>De re aedificatoria</em> (c. 1452) argued for this synthesis."]},
+  'smn-inlay':{name:'Geometric Marble Inlay',roman:'tarsie marmoree',eyebrow:'continuity with the Baptistery',
+    lede:"The green-and-white geometric paneling deliberately echoes the Romanesque Baptistery.",
+    points:["Alberti treats the Baptistery as the local classical inheritance.","Each panel is mathematically proportioned: De re aedificatoria's harmonic ratios made visible.","Combines Florentine Romanesque ornament with classical Roman syntax."]},
+  'ponte-vasari':{name:'Vasari Corridor',roman:'Corridoio Vasariano',eyebrow:'Vasari · 1565',
+    lede:"An enclosed elevated passage above the shops, built in five months so the Medici might cross the city unobserved.",
+    points:["Commissioned by Cosimo I de' Medici in 1565.","Approximately one kilometre in length, connecting Palazzo Vecchio to Palazzo Pitti.","Today houses part of the Uffizi self-portrait collection."]},
+  'ponte-arches':{name:'Segmental Arches',roman:'archi ribassati',eyebrow:'1345',
+    lede:"Three segmental — flattened — stone arches span the Arno.",
+    points:["Built 1345 following the catastrophic flood of 1333.","The shallower segmental profile reduces the bridge's slope and increases flood discharge area.","Survived the great floods of 1557 and 1966. The only Florentine bridge spared by retreating German forces in August 1944."]},
+  'sc-pointed':{name:'Pointed Gothic Arch',roman:'arco acuto',eyebrow:'the Gothic signature',
+    lede:"These pointed windows mark this building as <b>Gothic</b> — the style against which Renaissance architecture would consciously define itself.",
+    points:["The pointed arch directs structural thrust more steeply downward than the round arch.","Gothic originated in Île-de-France c. 1140 and spread throughout Europe.","Construction of Santa Croce began c. 1294."]},
+  'sc-rose':{name:'Rose Window',roman:'rosone',eyebrow:'with tracery',
+    lede:"A traditional Gothic rose window — radial stone tracery holding stained glass.",
+    points:["Rose windows are conventionally read as iconographic emblems of the Virgin Mary.","Santa Croce is the burial place of Michelangelo, Galileo, Machiavelli, and Rossini."]},
+  'sc-vs-renaissance':{name:'Stylistic Comparison',roman:'confronto stilistico',eyebrow:'Gothic ↔ Renaissance',
+    lede:"Santa Croce (1294) and Brunelleschi's Ospedale (1419) are separated by only 125 years — yet they belong to architecturally distinct worlds.",
+    points:["<b>Gothic (Santa Croce):</b> pointed arches, vertical thrust, religious mystery.","<b>Renaissance (Ospedale):</b> round arches, horizontal serenity, mathematical proportion.","Gothic directs the eye <em>upward</em> toward the divine; Renaissance directs it <em>backward</em> toward antiquity."]},
+  'pitti-rustic':{name:'Heavy Rustication',roman:'bugnato a punta di diamante',eyebrow:'private fortress',
+    lede:"Pitti's rough-cut <em>bugnato</em> is even more aggressive than Palazzo Vecchio's.",
+    points:["Each rusticated block projects significantly from the wall plane.","Begun 1458 by the Pitti family — Medici rivals — explicitly to outscale the Medici palace.","Sold to the Medici in 1549 following Pitti bankruptcy."]},
+  'pitti-arches':{name:'Triple Round Arches',roman:'tre archi a tutto sesto',eyebrow:'Roman triumphal echo',
+    lede:"Three round arches across the entry recall Roman triumphal gates.",
+    points:["The round arch remains the defining Renaissance feature at this domestic scale.","Same architectural language as the Ospedale, vastly different in scale and mood."]},
+  'pitti-mass':{name:'Sheer Scale',roman:'mole',eyebrow:'an argument in mass',
+    lede:"Pitti is enormous. The architecture itself functions as a power claim.",
+    points:["The original facade was approximately half the present length.","Behind the palace lie the <b>Boboli Gardens</b> — the first formal Italian garden, model for Versailles."]},
+  'med-cornice':{name:'Projecting Cornice',roman:'cornicione',eyebrow:'Michelozzo · 1444',
+    lede:"The heavy projecting cornice is one of Michelozzo's signal contributions — a Roman motif that became canonical for Renaissance palace design.",
+    points:["Functional: throws rainwater clear of the facade.","Ornamental: caps the building visually as a unified classical block.","Imitated across Florence and across Italy."]},
+  'med-rustication':{name:'Graduated Rustication',roman:'bugnato graduato',eyebrow:'three textures, three stories',
+    lede:"Michelozzo introduces a three-stage progression: heavily rusticated ground floor, more refined middle, smooth upper.",
+    points:["<b>Ground floor:</b> rough <em>bugnato</em> — defense, weight, antique gravity.","<b>Piano nobile:</b> smoother stone — where the family lives.","<b>Top floor:</b> smooth ashlar — where servants and storage live."]},
+  'med-rhythm':{name:'Bifore Windows',roman:'finestre bifore',eyebrow:'regular rhythm',
+    lede:"Identical paired arched windows march across each upper floor — measured, repetitive, classical.",
+    points:["The bifore (paired-arch) window is regularized into Renaissance order.","Cosimo de' Medici originally commissioned Brunelleschi for this palace; he rejected the design as too grand."]},
+};
+
+const BUILD_INFO = {
+  duomo:{name:"Cattedrale di Santa Maria del Fiore",roman:"il Duomo",eyebrow:"the heart of Florence",
+    architect:"Arnolfo di Cambio · Brunelleschi (dome)",style:"Italian Gothic body · Renaissance dome",year:"1296—1436 (lantern 1471)",
+    abstract:"Florence's cathedral occupies a singular position in the history of architecture: its Gothic body was begun in 1296 by Arnolfo di Cambio, but its dome — completed by Filippo Brunelleschi in 1436 — is taken as the inaugural monument of Renaissance architecture. A single building spanning two distinct architectural epochs.",
+    sections:[
+      {title:"Construction history",roman:"Storia costruttiva",items:[
+        "Begun 1296 by Arnolfo di Cambio in the Gothic style.",
+        "Constructed across multiple generations — Giotto, Andrea Pisano, Talenti each contributed.",
+        "The vast 45.5 m octagonal crossing was designed assuming future builders would resolve its roofing — they didn't, for 120 years.",
+        "Brunelleschi won the commission for the cupola in 1418 and completed it in 1436."]},
+      {title:"Brunelleschi's structural innovations",roman:"Innovazioni strutturali",items:[
+        "<b>Double-shell construction:</b> inner load-bearing shell + outer protective shell, with passage between.",
+        "<b>Herringbone brickwork</b> (<em>spinapesce</em>): each course locks the previous in place, permitting construction without continuous wooden centring.",
+        "<b>Tension chains:</b> four wooden chains and one of iron, hidden within the shell, resist outward thrust.",
+        "Brunelleschi designed specialised cranes, hoists, and gear systems for the project."]},
+      {title:"By the numbers",roman:"Misure",items:[
+        "Interior dome diameter: 45.5 m. Exterior: 54.8 m.",
+        "Height to the top of the cross: 114.5 m.",
+        "Over four million bricks employed.",
+        "Sixteen years for the cupola; twenty-five more for the lantern (completed 1471).",
+        "Largest masonry dome in the world."]},
+    ],
+    pullquote:{text:"I, Filippo Brunelleschi, who think to undertake so great a thing as this cupola, declare that I have neither the spirit nor the means…",attr:"— Brunelleschi (deflecting in the 1418 competition; from Manetti's Vita)"},
+    speakerNote:"This is the set-piece monument of the survey. The cathedral's value lies in its dual identity: a single building whose body is Gothic and whose crown is Renaissance. The herringbone detail is the most memorable technical point.",
+    references:["Saalman, H. — <em>Filippo Brunelleschi: The Cupola of Santa Maria del Fiore</em>. Zwemmer, 1980.","King, R. — <em>Brunelleschi's Dome</em>. Walker & Co., 2000.","Manetti, A. — <em>Vita di Filippo Brunelleschi</em> (c. 1480)."]},
+  campanile:{name:"Campanile di Giotto",roman:"il Campanile",eyebrow:"the bell tower",
+    architect:"Giotto · Andrea Pisano · Francesco Talenti",style:"Tuscan Gothic",year:"1334—1359",
+    abstract:"The slender campanile companion to the cathedral, designed by Giotto in his final years and completed by two subsequent masters.",
+    sections:[
+      {title:"A painter as architect",roman:"Il pittore architetto",items:[
+        "Designed by Giotto from 1334; he died three years into construction.",
+        "Continued by Andrea Pisano and completed by Francesco Talenti.",
+        "Giotto's original design called for a pointed spire; the flat crenellated terminus is Talenti's revision."]},
+      {title:"Elements",roman:"Elementi",items:[
+        "84.7 m in total height; 414 steps to the summit.",
+        "Marble facing in white Carrara, green Prato, pink Maremma — identical palette to the cathedral.",
+        "Decorated with 56 marble relief panels and 16 statues, including works by Donatello."]},
+    ],
+    speakerNote:"Use the campanile to illustrate the medieval workshop tradition: three generations of master architects, each adjusting the design.",
+    references:["Trachtenberg, M. — <em>The Campanile of Florence Cathedral</em>. NYU Press, 1971."]},
+  baptistery:{name:"Battistero di San Giovanni",roman:"il Battistero",eyebrow:"the oldest monument",
+    architect:"unknown",style:"Florentine Romanesque",year:"c. 1059—1128",
+    abstract:"The Baptistery is the oldest standing building in central Florence — a Romanesque octagon whose strict geometric form was studied by Renaissance architects as the local antique inheritance.",
+    sections:[
+      {title:"Architectural form",roman:"Forma",items:[
+        "Octagonal plan in white Carrara and green Prato serpentine.",
+        "The octagonal figure was understood as transitional between the square (terrestrial) and the circle (celestial).",
+        "Many Renaissance Florentines believed the structure to be a converted Roman temple.",
+        "Pyramidal roof of eight segments, terminating in a small lantern."]},
+      {title:"Three sets of bronze doors",roman:"Tre porte bronzee",items:[
+        "<b>South doors:</b> Andrea Pisano, 1330s — Gothic, depicting the Life of St. John the Baptist.",
+        "<b>North doors:</b> Lorenzo Ghiberti, 1403—1424 — prize of the 1401 competition.",
+        "<b>East doors</b> (\"Gates of Paradise\"): Ghiberti, 1425—1452 — early applications of linear perspective in bronze relief."]},
+    ],
+    speakerNote:"The Baptistery is the building that began Brunelleschi's career — by way of his loss in the 1401 doors competition.",
+    references:["Krautheimer, R. — <em>Lorenzo Ghiberti</em>. Princeton, 1956."]},
+  palazzo:{name:"Palazzo Vecchio",roman:"il Palazzo della Signoria",eyebrow:"seat of the republic",
+    architect:"Arnolfo di Cambio",style:"Medieval Tuscan Gothic",year:"1299—1314",
+    abstract:"The fortified communal palace of the Florentine Republic. Its program — a defensible civic seat dominated by a 94 m tower — established the visual vocabulary of communal government across northern Italy.",
+    sections:[
+      {title:"A fortified town hall",roman:"Una rocca civica",items:[
+        "Designed by Arnolfo di Cambio, also the architect of the cathedral.",
+        "Constructed on the ruins of houses belonging to the Uberti family, a Ghibelline faction defeated in 1267.",
+        "The Torre di Arnolfo (94 m) stands off-centre — it rises on the foundations of an earlier 13th-century tower."]},
+      {title:"Architectural features",roman:"Caratteri",items:[
+        "<b>Rusticated stone facade</b> — proto-Renaissance revival of Roman wall texture.",
+        "<b>Two-tiered crenellations</b> with corbel-projection — mark the building as <em>Guelph</em>.",
+        "<b>Trifoliate arched windows</b> in three regular rows."]},
+    ],
+    speakerNote:"The Palazzo Vecchio anchors the political reading of the survey. Florence was a republic — its government had to look like collective civic strength, a fortress rather than a king's residence.",
+    references:["Rubinstein, N. — <em>The Palazzo Vecchio 1298—1532</em>. Oxford, 1995."]},
+  loggia:{name:"Loggia dei Lanzi",roman:"Loggia della Signoria",eyebrow:"open-air platform",
+    architect:"Benci di Cione · Talenti",style:"Late Gothic transitional",year:"1376—1382",
+    abstract:"Built four decades before Brunelleschi's Ospedale, the Loggia employs round Roman arches at monumental scale — evidence the classical revival was already underway in Florence.",
+    sections:[
+      {title:"Architectural significance",roman:"Significato",items:[
+        "Three large round arches — constructed when most of Europe persisted with Gothic.",
+        "Originally an open assembly platform for republican ceremonies.",
+        "Repurposed as outdoor sculpture gallery from the late 16th century — houses Cellini's <em>Perseus</em>, Giambologna's <em>Rape of the Sabine Women</em>."]},
+    ],
+    speakerNote:"The Loggia demonstrates Brunelleschi didn't invent the round arch revival — he completed a turn Florence had already begun.",
+    references:["Trachtenberg, M. — <em>Dominion of the Eye</em>. Cambridge, 1997."]},
+  ponte:{name:"Ponte Vecchio",roman:"il Ponte Vecchio",eyebrow:"the old bridge",
+    architect:"Taddeo Gaddi (attributed)",style:"Medieval segmental",year:"1345",
+    abstract:"A working commercial bridge across the Arno, continuously inhabited for nearly 700 years.",
+    sections:[
+      {title:"Engineering",roman:"Ingegneria",items:[
+        "Three <b>segmental</b> (flattened) stone arches.",
+        "Constructed 1345 following the catastrophic flood of 1333.",
+        "Survived the great floods of 1557 and 1966.",
+        "The only Florentine bridge spared by retreating German forces in August 1944."]},
+      {title:"From butchers to goldsmiths",roman:"Dai macellai agli orafi",items:[
+        "Original shops housed butchers, tanners, and fishmongers.",
+        "In 1593, Grand Duke Ferdinando I banned the malodorous trades and replaced them with goldsmiths."]},
+    ],
+    speakerNote:"Two unforgettable hooks: the 1944 wartime survival and the 1593 ordinance replacing butchers with goldsmiths.",
+    references:["Wilkins, D. G. — <em>The Ponte Vecchio</em>. Cambridge, 1985."]},
+  ospedale:{name:"Ospedale degli Innocenti",roman:"l'Ospedale degli Innocenti",eyebrow:"the inaugural monument",
+    architect:"Filippo Brunelleschi",style:"Early Renaissance",year:"1419—1427",
+    abstract:"The first complete realisation of Renaissance architectural principles. Brunelleschi's nine-bay loggia codified the round Roman arch on Corinthian column with horizontal cornice — a vocabulary that would dominate Western architecture for four centuries.",
+    sections:[
+      {title:"Program and significance",roman:"Programma",items:[
+        "Commissioned in 1419 by the Arte della Seta (silk weavers' guild).",
+        "Function: foundling hospital — among the first secular institutions in Europe for abandoned children.",
+        "Architecturally: the first complete return to classical Roman principles after nine centuries of Gothic dominance."]},
+      {title:"Classical elements",roman:"Elementi classici",items:[
+        "<b>Round Roman arches</b> on slender <b>Corinthian columns</b>.",
+        "<b>Unbroken horizontal cornice</b> unifying the entire facade.",
+        "<b>Pietra serena</b> trim against white plaster.",
+        "<b>Harmonic proportions:</b> arch span equals column height — deliberate musical ratios."]},
+      {title:"Della Robbia tondi",roman:"Tondi invetriati",items:[
+        "Blue-glazed terracotta medallions above each arch, by Andrea della Robbia (1487).",
+        "Each depicts a swaddled infant.",
+        "Sculpture integrated into the architectural program — a Renaissance practice without medieval precedent."]},
+    ],
+    pullquote:{text:"Beauty is the harmony of all the parts, fitted together with such proportion that nothing could be added, diminished, or altered, but for the worse.",attr:"— L. B. Alberti, De re aedificatoria"},
+    speakerNote:"Present this paired with Santa Croce. The contrast — round arches on classical columns versus pointed arches with vertical thrust — is the strongest argument for what 'Renaissance architecture' denotes.",
+    references:["Battisti, E. — <em>Filippo Brunelleschi</em>. Electa, 1976."]},
+  smnovella:{name:"Santa Maria Novella (facade)",roman:"S. Maria Novella",eyebrow:"the volute as solution",
+    architect:"Leon Battista Alberti",style:"Early Renaissance",year:"facade c. 1456—1470",
+    abstract:"Alberti's facade resolves a longstanding problem — the visual mediation of a tall central nave and lower side aisles — by means of paired marble volutes.",
+    sections:[
+      {title:"The problem and its resolution",roman:"Problema e soluzione",items:[
+        "The Gothic basilica plan produces an L-shaped silhouette resistant to classical composition.",
+        "Alberti introduces large paired <b>volutes</b> to mask the transition.",
+        "The volute solution becomes canonical: Vignola's Gesù in Rome (1568), template for Counter-Reformation facades."]},
+      {title:"Other innovations",roman:"Altre innovazioni",items:[
+        "A <b>triangular pediment</b> crowns the upper story — Roman temple-front on a Christian church.",
+        "Green-and-white <b>geometric marble inlay</b> echoes the Romanesque Baptistery.",
+        "Mathematically proportioned throughout."]},
+    ],
+    speakerNote:"Use this to introduce Alberti as Brunelleschi's intellectual successor — the theorist who codified the practice.",
+    references:["Borsi, F. — <em>Leon Battista Alberti: Complete Edition</em>. Electa, 1989.","Tavernor, R. — <em>On Alberti and the Art of Building</em>. Yale, 1998."]},
+  santacroce:{name:"Basilica di Santa Croce",roman:"S. Croce",eyebrow:"the Gothic counterpoint",
+    architect:"Arnolfo di Cambio (attributed)",style:"Italian Gothic",year:"begun c. 1294",
+    abstract:"A Franciscan Gothic basilica of immense scale. As the most prominent Gothic monument in central Florence, Santa Croce constitutes the necessary stylistic counterpoint to the early Renaissance buildings.",
+    sections:[
+      {title:"Gothic features",roman:"Caratteri gotici",items:[
+        "<b>Pointed arches</b> on all windows and doors.",
+        "<b>Pronounced vertical thrust</b> in the elevation.",
+        "<b>Stained glass</b> in the rose window.",
+        "<b>Basilica plan</b> with long nave and side aisles."]},
+      {title:"The Pazzi Chapel",roman:"Cappella dei Pazzi",items:[
+        "Within the cloister: a small chapel by Brunelleschi (c. 1429—1461).",
+        "A perfectly proportioned Renaissance interior set within a Gothic monastery.",
+        "Santa Croce and its Pazzi Chapel make the architectural argument of the Renaissance in a single visit."]},
+      {title:"A Florentine pantheon",roman:"Pantheon fiorentino",items:[
+        "Burial place of Michelangelo, Galileo, Machiavelli, Rossini."]},
+    ],
+    speakerNote:"Pair Santa Croce directly with the Ospedale degli Innocenti. The contrast is the entire argument.",
+    references:["Trachtenberg, M. — <em>Building in Time</em>. Yale, 2010."]},
+  pitti:{name:"Palazzo Pitti",roman:"il Palazzo Pitti",eyebrow:"private palace as fortress",
+    architect:"Luca Fancelli (attrib. Brunelleschi design)",style:"Renaissance · heavily rusticated",year:"begun 1458",
+    abstract:"A private palace of unprecedented scale, begun by the Pitti family explicitly to exceed Medici precedent.",
+    sections:[
+      {title:"Origins and expansion",roman:"Origini",items:[
+        "Begun 1458 by Luca Pitti, banker and political rival of the Medici.",
+        "Original design attributed to Brunelleschi; executed by Luca Fancelli.",
+        "The Pitti family went bankrupt; the Medici acquired the palace in 1549."]},
+      {title:"Architectural argument",roman:"Argomento",items:[
+        "<b>Massive rusticated stonework</b> (<em>bugnato a punta di diamante</em>).",
+        "Three stories of round-arched windows at unprecedented domestic scale.",
+        "Behind the palace, the <b>Boboli Gardens</b> — first formal Italian garden, model for Versailles."]},
+    ],
+    speakerNote:"Pitti is the inflection point at which Renaissance architecture begins to serve dynastic rather than republican purposes.",
+    references:["Lensi-Orlandi, G. — <em>Il Palazzo Pitti</em>. Vallecchi, 1969."]},
+  medici:{name:"Palazzo Medici-Riccardi",roman:"Palazzo Medici",eyebrow:"prototypical Renaissance palace",
+    architect:"Michelozzo di Bartolomeo",style:"Early Renaissance",year:"1444—1484",
+    abstract:"Michelozzo's palace for Cosimo de' Medici is the prototype of the Renaissance domestic palace.",
+    sections:[
+      {title:"Cosimo's commission",roman:"Commissione di Cosimo",items:[
+        "Cosimo originally engaged Brunelleschi, who produced a model.",
+        "Cosimo rejected Brunelleschi's design as too grand — politically incautious.",
+        "Commission transferred to Michelozzo, who produced the present, more measured design."]},
+      {title:"Innovations",roman:"Innovazioni",items:[
+        "<b>Graduated rustication:</b> heavy <em>bugnato</em> below, smoother middle, smooth ashlar above.",
+        "<b>Heavy projecting cornice</b> (<em>cornicione</em>) caps the building.",
+        "<b>Bifore windows</b> march in regular rhythm across each upper story.",
+        "Internal courtyard with Corinthian arcade — modeled on Brunelleschi's Ospedale."]},
+    ],
+    speakerNote:"Use Palazzo Medici as the moment the Renaissance palace becomes a transferable type.",
+    references:["Hyman, I. — <em>Fifteenth Century Florentine Studies</em>. Garland, 1977."]},
+};
+
+// ============================================================
+// MODAL + DETAIL MARKERS
+// ============================================================
+const modalWrap=document.getElementById('modalWrap'), modalBody=document.getElementById('modalBody');
+let modalShown=false;
+document.getElementById('modalClose').addEventListener('click',closeModal);
+modalWrap.addEventListener('click',e=>{if(e.target===modalWrap) closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalShown) closeModal()});
+
+const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+function getFolio(id){
+  const idx = buildings.findIndex(b=>b.id===id);
+  return idx >= 0 ? `Folio ${ROMAN[idx]||'?'}` : '';
+}
+
+function openBuildModal(id){
+  const b=BUILD_INFO[id]; if(!b) return;
+  if(pointerLocked) document.exitPointerLock();
+  let h = `<div class="modal-head">
+    <div class="folio">
+      <span><b>${getFolio(id)}</b></span>
+      <span class="sep">/</span>
+      <span>${b.eyebrow}</span>
+    </div>
+    <h2>${b.name}</h2>
+    <div class="epigraph">${b.roman ? '<em>'+b.roman+'</em> — ' : ''}${b.style}</div>
+    <div class="credits">
+      ${b.architect?`<div>Architect <b>${b.architect}</b></div>`:''}
+      <div>Date <b>${b.year}</b></div>
+      <div>Style <b>${b.style}</b></div>
+    </div>
+  </div>
+  <div class="modal-body">
+    <div class="abstract">${b.abstract}</div>`;
+  b.sections.forEach((s,i)=>{
+    h+=`<h3>§ ${i+1}. ${s.title}${s.roman?` <span class="roman">${s.roman}</span>`:''}</h3><ul>`;
+    s.items.forEach(it=>h+=`<li>${it}</li>`);
+    h+=`</ul>`;
+  });
+  if(b.pullquote) h+=`<div class="pullquote">"${b.pullquote.text}"<span class="attr">${b.pullquote.attr}</span></div>`;
+  if(b.speakerNote) h+=`<div class="speaker-note"><div class="label">Speaker's note</div><p>${b.speakerNote}</p></div>`;
+  if(b.references){
+    h+=`<div class="references"><div class="label">References</div>`;
+    b.references.forEach(r=>h+=`<div>· ${r}</div>`);
+    h+=`</div>`;
+  }
+  h+=`</div>`;
+  modalBody.innerHTML=h;
+  document.querySelector('.modal').classList.remove('detail');
+  modalWrap.classList.add('show'); modalShown=true;
+}
+
+function openDetail(id){
+  const d=DETAILS[id]; if(!d) return;
+  if(pointerLocked) document.exitPointerLock();
+  let h=`<div class="modal-head">
+    <div class="folio">
+      <span><b>Annotation</b></span>
+      <span class="sep">/</span>
+      <span>${d.eyebrow}</span>
+    </div>
+    <h2>${d.name}</h2>
+    <div class="epigraph"><em>${d.roman}</em></div>
+  </div>
+  <div class="modal-body">
+    <div class="abstract">${d.lede}</div>
+    <h3>§ Notes</h3><ul>`;
+  d.points.forEach(p=>h+=`<li>${p}</li>`);
+  h+=`</ul></div>`;
+  modalBody.innerHTML=h;
+  document.querySelector('.modal').classList.add('detail');
+  modalWrap.classList.add('show'); modalShown=true;
+}
+function closeModal(){modalWrap.classList.remove('show'); modalShown=false}
+
+// detail markers
+const labelsHost=document.getElementById('labels');
+const detailEls = [];
+let markerNum = 1;
+detailHotspots.forEach(h=>{
+  const el=document.createElement('div'); el.className='detail-marker';
+  el.dataset.id=h.id; el.dataset.num = String(markerNum++);
+  el.style.display='none';
+  const d = DETAILS[h.id];
+  if(d){
+    const tip = document.createElement('div'); tip.className='tip'; tip.textContent = d.name; el.appendChild(tip);
+  }
+  el.addEventListener('click',e=>{e.stopPropagation();openDetail(h.id)});
+  labelsHost.appendChild(el);
+  detailEls.push({el,mesh:h.mesh,id:h.id});
+});
+
+let showDetails=false;
+document.getElementById('detailsBtn').addEventListener('click',()=>{
+  showDetails=!showDetails;
+  document.getElementById('detailsBtn').classList.toggle('active',showDetails);
+  detailEls.forEach(d=>d.el.style.display=showDetails?'flex':'none');
+});
+
+// ============================================================
+// DAY / NIGHT
+// ============================================================
+let isNight=false;
+const dayS={ambD:0.55,ambN:0.22,sunCD:new THREE.Color(0xFFF6E2),sunCN:new THREE.Color(0x8A9AC4),sunID:1.05,sunIN:0.32,
+  bgD:new THREE.Color(0xD6CCB3),bgN:new THREE.Color(0x1F2538),fgD:new THREE.Color(0xD6CCB3),fgN:new THREE.Color(0x2D2A40)};
+const stars=new THREE.Group();
+(function(){
+  const m=new THREE.PointsMaterial({color:0xFFFFFF,size:.7,sizeAttenuation:false,transparent:true,opacity:0});
+  const g=new THREE.BufferGeometry(), pos=[];
+  for(let i=0;i<500;i++){
+    const r=300+Math.random()*100, t=Math.random()*Math.PI*2, p=Math.acos(2*Math.random()-1)-Math.PI/2;
+    if(p<0) continue;
+    pos.push(Math.cos(t)*Math.cos(p)*r,Math.sin(p)*r+40,Math.sin(t)*Math.cos(p)*r);
+  }
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  stars.add(new THREE.Points(g,m)); scene.add(stars);
+})();
+document.getElementById('dayToggle').addEventListener('click',()=>{
+  isNight=!isNight; document.body.classList.toggle('night',isNight);
+  const t0=performance.now(),dur=1500;
+  const a0=ambient.intensity, a1=isNight?dayS.ambN:dayS.ambD;
+  const s0=sun.intensity, s1=isNight?dayS.sunIN:dayS.sunID;
+  const bg0=scene.background.clone(), bg1=isNight?dayS.bgN:dayS.bgD;
+  const fg0=scene.fog.color.clone(), fg1=isNight?dayS.fgN:dayS.fgD;
+  const sc0=sun.color.clone(), sc1=isNight?dayS.sunCN:dayS.sunCD;
+  const o0=stars.children[0].material.opacity, o1=isNight?.9:0;
+  const w0=windowMats[0].emissiveIntensity, w1=isNight?1.0:0;
+  function step(){
+    const t=Math.min(1,(performance.now()-t0)/dur);
+    const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    ambient.intensity=a0+(a1-a0)*e; sun.intensity=s0+(s1-s0)*e;
+    scene.background.lerpColors(bg0,bg1,e); scene.fog.color.lerpColors(fg0,fg1,e);
+    sun.color.lerpColors(sc0,sc1,e);
+    stars.children[0].material.opacity=o0+(o1-o0)*e;
+    windowMats.forEach(m=>m.emissiveIntensity=w0+(w1-w0)*e);
+    if(t<1) requestAnimationFrame(step);
+  }
+  step();
+});
+
+// ============================================================
+// TOUR / FOCUS
+// ============================================================
+const TARGETS = {
+  duomo:{pos:new THREE.Vector3(-22,17,40),look:new THREE.Vector3(0,12,0)},
+  campanile:{pos:new THREE.Vector3(0,14,32),look:new THREE.Vector3(13,12,9)},
+  baptistery:{pos:new THREE.Vector3(2,9,40),look:new THREE.Vector3(2,8,22)},
+  palazzo:{pos:new THREE.Vector3(-10,18,-8),look:new THREE.Vector3(-25,14,-25)},
+  loggia:{pos:new THREE.Vector3(-15,9,-24),look:new THREE.Vector3(-15,4,-39)},
+  ponte:{pos:new THREE.Vector3(-3,9,-42),look:new THREE.Vector3(-3,4,-58)},
+  ospedale:{pos:new THREE.Vector3(-32,10,42),look:new THREE.Vector3(-32,5,26)},
+  smnovella:{pos:new THREE.Vector3(-38,10,14),look:new THREE.Vector3(-50,7,-2)},
+  santacroce:{pos:new THREE.Vector3(56,14,4),look:new THREE.Vector3(40,9,-10)},
+  pitti:{pos:new THREE.Vector3(-10,18,-72),look:new THREE.Vector3(-10,11,-92)},
+  medici:{pos:new THREE.Vector3(36,12,44),look:new THREE.Vector3(22,9,32)},
+};
+let camAnim=null;
+function focusTarget(key){
+  const t=TARGETS[key]; if(!t) return;
+  if(pointerLocked) document.exitPointerLock();
+  flyMode = true;
+  const sp=camera.position.clone(), t0=performance.now(), dur=1800;
+  const dir=new THREE.Vector3().subVectors(t.look,t.pos).normalize();
+  const tYaw=Math.atan2(-dir.x,-dir.z), tPitch=Math.asin(dir.y);
+  const sYaw=yaw, sPitch=pitch;
+  let dyaw=tYaw-sYaw; while(dyaw>Math.PI) dyaw-=Math.PI*2; while(dyaw<-Math.PI) dyaw+=Math.PI*2;
+  const dpitch=tPitch-sPitch;
+  velocity.set(0,0,0);
+  camAnim=(now)=>{
+    const t1=Math.min(1,(now-t0)/dur), e=t1<.5?2*t1*t1:1-Math.pow(-2*t1+2,2)/2;
+    camera.position.lerpVectors(sp,t.pos,e);
+    yaw=sYaw+dyaw*e; pitch=sPitch+dpitch*e;
+    if(t1>=1) camAnim=null;
+  };
+  document.querySelectorAll('#tourList li[data-target]').forEach(li=>li.classList.toggle('active',li.dataset.target===key));
+}
+document.querySelectorAll('#tourList li[data-target]').forEach(li=>li.addEventListener('click',()=>focusTarget(li.dataset.target)));
+
+let autoTour=false,autoIdx=0,autoTimer=null;
+const tourOrder=['duomo','campanile','baptistery','palazzo','loggia','ospedale','smnovella','medici','ponte','santacroce','pitti'];
+document.getElementById('presentBtn').addEventListener('click',()=>{
+  autoTour=!autoTour;
+  const btn=document.getElementById('presentBtn');
+  if(autoTour){
+    btn.textContent='■ Stop'; autoIdx=0; focusTarget(tourOrder[0]);
+    autoTimer=setInterval(()=>{autoIdx=(autoIdx+1)%tourOrder.length; focusTarget(tourOrder[autoIdx])},7000);
+  } else {
+    btn.textContent='▸ Survey'; clearInterval(autoTimer);
+    document.querySelectorAll('#tourList li').forEach(li=>li.classList.remove('active'));
+  }
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(pointerLocked) document.exitPointerLock();
+  flyMode = true;
+  const sp=camera.position.clone(),t0=performance.now(),dur=1200;
+  const tp=new THREE.Vector3(-30,14,44);
+  const dir=new THREE.Vector3().subVectors(new THREE.Vector3(0,8,0),tp).normalize();
+  const tYaw=Math.atan2(-dir.x,-dir.z), tPitch=Math.asin(dir.y);
+  const sYaw=yaw, sPitch=pitch;
+  let dyaw=tYaw-sYaw; while(dyaw>Math.PI) dyaw-=Math.PI*2; while(dyaw<-Math.PI) dyaw+=Math.PI*2;
+  const dpitch=tPitch-sPitch;
+  velocity.set(0,0,0);
+  camAnim=(now)=>{
+    const t1=Math.min(1,(now-t0)/dur), e=t1<.5?2*t1*t1:1-Math.pow(-2*t1+2,2)/2;
+    camera.position.lerpVectors(sp,tp,e); yaw=sYaw+dyaw*e; pitch=sPitch+dpitch*e;
+    if(t1>=1) camAnim=null;
+  };
+});
+
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+// ============================================================
+// MAIN LOOP
+// ============================================================
+const _move=new THREE.Vector3();
+let last=performance.now();
+let hintTimer = 0;
+function tick(){
+  const now=performance.now(), dt=Math.min(.05,(now-last)/1000); last=now;
+  if(camAnim) camAnim(now);
+  if(Math.abs(camera.fov-targetFov)>0.1){
+    camera.fov += (targetFov-camera.fov)*Math.min(1,dt*10);
+    camera.updateProjectionMatrix();
+    document.getElementById('fovText').textContent = 'F/'+Math.round(camera.fov)+'°';
+  }
+  if(!camAnim){
+    const sprint = keys['ShiftLeft']||keys['ShiftRight'];
+    const maxSp = sprint?SPRINT_SPEED:MAX_SPEED;
+    _move.set(0,0,0);
+    if(keys['KeyW']||keys['ArrowUp']) _move.z-=1;
+    if(keys['KeyS']||keys['ArrowDown']) _move.z+=1;
+    if(keys['KeyA']||keys['ArrowLeft']) _move.x-=1;
+    if(keys['KeyD']||keys['ArrowRight']) _move.x+=1;
+    let yVel = 0;
+    if(flyMode){
+      if(keys['KeyE']||keys['Space']) yVel += 1;
+      if(keys['KeyQ']||keys['ControlLeft']) yVel -= 1;
+    }
+    if(_move.lengthSq()>0){
+      _move.normalize();
+      const cY=Math.cos(yaw), sY=Math.sin(yaw);
+      const wx=_move.x*cY+_move.z*sY, wz=-_move.x*sY+_move.z*cY;
+      velocity.x += wx*ACCEL*dt; velocity.z += wz*ACCEL*dt;
+    }
+    if(flyMode) velocity.y += yVel*ACCEL*dt;
+    else velocity.y = 0;
+    velocity.multiplyScalar(Math.max(0,1-FRICTION*dt));
+    const horiz=Math.hypot(velocity.x,velocity.z);
+    if(horiz>maxSp){velocity.x*=maxSp/horiz; velocity.z*=maxSp/horiz}
+    if(Math.abs(velocity.y)>maxSp) velocity.y=Math.sign(velocity.y)*maxSp;
+    camera.position.addScaledVector(velocity,dt);
+    if(flyMode){
+      camera.position.y = Math.max(0.6,Math.min(75,camera.position.y));
+    } else {
+      const moving = velocity.lengthSq() > 0.5;
+      const bob = moving ? Math.sin(now*0.012) * 0.05 : 0;
+      camera.position.y = EYE_HEIGHT + bob;
+    }
+  }
+  camera.rotation.set(pitch,yaw,0);
+  document.getElementById('compassNeedle').style.transform=`rotate(${-yaw}rad)`;
+  document.getElementById('posReadout').textContent = `x:${Math.round(camera.position.x)} z:${Math.round(camera.position.z)}`;
+
+  if(showDetails){
+    detailEls.forEach(d=>{
+      const p=new THREE.Vector3(); d.mesh.getWorldPosition(p);
+      const proj=p.clone().project(camera);
+      const onScreen=proj.z>-1&&proj.z<1&&proj.x>-1.2&&proj.x<1.2;
+      const px=(proj.x+1)/2*innerWidth, py=(-proj.y+1)/2*innerHeight;
+      if(onScreen){
+        const dist=p.clone().sub(camera.position).length();
+        const op=Math.max(0,Math.min(1,1-(dist-35)/45));
+        d.el.style.display=op>.05?'flex':'none';
+        d.el.style.opacity=op;
+        d.el.style.transform=`translate(${px}px,${py}px) translate(-50%,-50%)`;
+      } else d.el.style.display='none';
+    });
+  }
+  hintTimer += dt;
+  if(hintTimer > 0.5) updateHint();
+  updateTargeting();
+  renderer.render(scene,camera);
+  requestAnimationFrame(tick);
+}
+
+setTimeout(()=>{
+  document.getElementById('loader').classList.add('gone');
+  setTimeout(()=>{
+    document.getElementById('loader').style.display='none';
+    document.getElementById('welcome').style.display='block';
+  },500);
+},700);
+tick();
+</script>
+</body>
+</html>
