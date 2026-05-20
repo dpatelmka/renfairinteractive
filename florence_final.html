@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>FIRENZE · An Architectural Study</title>
+<title>DONATELLO · A Renaissance Architectural Study</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -149,16 +149,51 @@ body.night .day-toggle .knob{left:21px;background:#F0EBDC}
 
 .crosshair-wrap{
   position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
-  width:22px;height:22px;z-index:30;pointer-events:none;
+  width:30px;height:30px;z-index:30;pointer-events:none;
   opacity:0;transition:opacity .25s ease;
 }
-body.locked .crosshair-wrap{opacity:0.55}
-.crosshair-wrap::before,.crosshair-wrap::after{content:"";position:absolute;background:var(--ink)}
-.crosshair-wrap::before{left:50%;top:0;width:1px;height:7px;transform:translateX(-50%)}
-.crosshair-wrap::after{top:50%;left:0;width:7px;height:1px;transform:translateY(-50%)}
-.crosshair-wrap .dot{position:absolute;left:50%;top:50%;width:2px;height:2px;background:var(--accent);transform:translate(-50%,-50%);border-radius:50%}
-.crosshair-wrap.targeting{opacity:0.95}
-.crosshair-wrap.targeting::before,.crosshair-wrap.targeting::after{background:var(--accent)}
+body.locked .crosshair-wrap{opacity:0.85}
+.crosshair-wrap::before,.crosshair-wrap::after{
+  content:"";position:absolute;
+  background:#FFFFFF;
+  box-shadow:0 0 0 1px rgba(0,0,0,.7), 0 0 6px rgba(0,0,0,.4);
+}
+.crosshair-wrap::before{left:50%;top:0;width:2px;height:10px;transform:translateX(-50%)}
+.crosshair-wrap::after{top:50%;left:0;width:10px;height:2px;transform:translateY(-50%)}
+.crosshair-wrap .dot{
+  position:absolute;left:50%;top:50%;width:4px;height:4px;
+  background:var(--accent);transform:translate(-50%,-50%);border-radius:50%;
+  box-shadow:0 0 0 1.5px #FFFFFF, 0 0 4px rgba(0,0,0,.5);
+}
+.crosshair-wrap.targeting{opacity:1}
+.crosshair-wrap.targeting::before,.crosshair-wrap.targeting::after{
+  background:var(--accent);
+  box-shadow:0 0 0 1.5px #FFFFFF, 0 0 8px rgba(122,42,28,.6);
+}
+.crosshair-wrap.targeting .dot{
+  background:#FFFFFF;
+  box-shadow:0 0 0 1.5px var(--accent), 0 0 4px rgba(0,0,0,.5);
+}
+
+.city-switch{
+  display:flex;background:rgba(255,255,255,0.3);
+  border:1px solid rgba(255,255,255,0.3);
+  border-radius:9px;padding:2px;gap:2px;
+}
+.city-btn{
+  background:transparent;border:none;
+  padding:4px 12px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;font-weight:500;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--ink-3);
+  cursor:pointer;border-radius:7px;
+  transition:all .15s ease;
+}
+.city-btn:hover{color:var(--ink)}
+.city-btn.active{
+  background:var(--ink);color:var(--paper);
+  box-shadow:0 1px 3px rgba(0,0,0,.2);
+}
 
 .target-label{
   position:fixed;top:calc(50% + 28px);left:50%;
@@ -258,6 +293,13 @@ body.locked .crosshair-wrap{opacity:0.55}
   font-weight:400;color:var(--ink-4);letter-spacing:0.06em;
   white-space:nowrap;padding-top:1px;
 }
+.tour li .en{
+  display:block;
+  font-family:'Inter',sans-serif;font-style:normal;font-weight:400;
+  font-size:10px;letter-spacing:0;color:var(--ink-4);
+  margin-top:1px;line-height:1.2;
+}
+.tour li.active .en{color:var(--ink-3)}
 .tour li:hover{background:rgba(255,255,255,0.6);color:var(--ink)}
 .tour li.active{background:rgba(122,42,28,0.12);color:var(--ink)}
 .tour li.active .num{color:var(--accent);font-weight:600}
@@ -514,13 +556,13 @@ body.locked .crosshair-wrap{opacity:0.55}
 }
 </style>
 </head>
-<body>
+<body data-city="firenze">
 
 <div class="loader" id="loader">
   <div class="loader-inner">
-    <div class="imprint">Plate I · An Architectural Study</div>
-    <h2>FIRENZE</h2>
-    <div class="sub">Renaissance Florence in three dimensions</div>
+    <div class="imprint">Plate I · A Renaissance Architectural Study</div>
+    <h2>DONATELLO</h2>
+    <div class="sub">Florence &amp; Rome in three dimensions</div>
     <div class="progress"></div>
   </div>
 </div>
@@ -529,14 +571,17 @@ body.locked .crosshair-wrap{opacity:0.55}
   <div class="title-block glass">
     <div class="crest"></div>
     <div class="text">
-      <div class="imprint">An Architectural Study</div>
-      <h1>FIRENZE <em>·</em> Eleven Monuments</h1>
-      <div class="subtitle">Renaissance Florence, c. 1490</div>
+      <div class="imprint">A Renaissance Architectural Study</div>
+      <h1>DONATELLO <em>·</em> <span id="cityTitle">Firenze</span></h1>
+      <div class="subtitle" id="citySubtitle">Renaissance Florence, c. 1490</div>
     </div>
   </div>
   <div class="controls-cluster">
     <div class="controls-row glass">
-      <div class="chip">ANNO <b>MCDXC</b></div>
+      <div class="city-switch">
+        <button class="city-btn active" data-city="firenze">Firenze</button>
+        <button class="city-btn" data-city="roma">Roma</button>
+      </div>
       <div class="chip"><span id="fovText">F/72°</span></div>
       <button class="day-toggle" id="dayToggle" title="Diurnal cycle"><div class="knob"></div></button>
       <button class="btn" id="detailsBtn">⊕ Annotations</button>
@@ -581,23 +626,28 @@ body.locked .crosshair-wrap{opacity:0.55}
 </div>
 
 <div class="panel tour glass">
-  <h4>Index of Monuments <small>XI</small></h4>
+  <h4>Index of Monuments <small id="indexCount">XIV</small></h4>
   <ol id="tourList">
-    <li class="tour-hdr">I · Piazza del Duomo</li>
-    <li data-target="duomo"><span class="num">i</span><span>Cattedrale di S. Maria del Fiore</span><small>1296</small></li>
-    <li data-target="campanile"><span class="num">ii</span><span>Campanile di Giotto</span><small>1334</small></li>
-    <li data-target="baptistery"><span class="num">iii</span><span>Battistero di S. Giovanni</span><small>c.1059</small></li>
-    <li class="tour-hdr">II · Piazza della Signoria</li>
-    <li data-target="palazzo"><span class="num">iv</span><span>Palazzo Vecchio</span><small>1299</small></li>
-    <li data-target="loggia"><span class="num">v</span><span>Loggia dei Lanzi</span><small>1376</small></li>
-    <li class="tour-hdr">III · Renaissance innovations</li>
-    <li data-target="ospedale"><span class="num">vi</span><span>Ospedale degli Innocenti</span><small>1419</small></li>
-    <li data-target="smnovella"><span class="num">vii</span><span>S. Maria Novella <em>(facade)</em></span><small>1470</small></li>
-    <li data-target="medici"><span class="num">viii</span><span>Palazzo Medici-Riccardi</span><small>1444</small></li>
-    <li class="tour-hdr">IV · Crossings & domestic</li>
-    <li data-target="ponte"><span class="num">ix</span><span>Ponte Vecchio</span><small>1345</small></li>
-    <li data-target="santacroce"><span class="num">x</span><span>Basilica di Santa Croce</span><small>1294</small></li>
-    <li data-target="pitti"><span class="num">xi</span><span>Palazzo Pitti</span><small>1458</small></li>
+    <li class="tour-hdr">FIRENZE · I · Piazza del Duomo</li>
+    <li data-target="duomo"><span class="num">i</span><span>Cattedrale di S. Maria del Fiore<em class="en">Cathedral of St. Mary of the Flower</em></span><small>1296</small></li>
+    <li data-target="campanile"><span class="num">ii</span><span>Campanile di Giotto<em class="en">Giotto's Bell Tower</em></span><small>1334</small></li>
+    <li data-target="baptistery"><span class="num">iii</span><span>Battistero di S. Giovanni<em class="en">Baptistery of St. John</em></span><small>c.1059</small></li>
+    <li class="tour-hdr">FIRENZE · II · Piazza della Signoria</li>
+    <li data-target="palazzo"><span class="num">iv</span><span>Palazzo Vecchio<em class="en">The Old Palace</em></span><small>1299</small></li>
+    <li data-target="loggia"><span class="num">v</span><span>Loggia dei Lanzi<em class="en">Loggia of the Lancers</em></span><small>1376</small></li>
+    <li class="tour-hdr">FIRENZE · III · Renaissance innovations</li>
+    <li data-target="ospedale"><span class="num">vi</span><span>Ospedale degli Innocenti<em class="en">Hospital of the Innocents</em></span><small>1419</small></li>
+    <li data-target="smnovella"><span class="num">vii</span><span>S. Maria Novella <em>(facade)</em><em class="en">Church of the New St. Mary</em></span><small>1470</small></li>
+    <li data-target="medici"><span class="num">viii</span><span>Palazzo Medici-Riccardi<em class="en">Medici-Riccardi Palace</em></span><small>1444</small></li>
+    <li class="tour-hdr">FIRENZE · IV · Crossings &amp; domestic</li>
+    <li data-target="ponte"><span class="num">ix</span><span>Ponte Vecchio<em class="en">The Old Bridge</em></span><small>1345</small></li>
+    <li data-target="santacroce"><span class="num">x</span><span>Basilica di Santa Croce<em class="en">Basilica of the Holy Cross</em></span><small>1294</small></li>
+    <li data-target="pitti"><span class="num">xi</span><span>Palazzo Pitti<em class="en">Pitti Palace</em></span><small>1458</small></li>
+    <li class="tour-hdr">ROMA · V · Imperial Rome</li>
+    <li data-target="colosseum"><span class="num">xii</span><span>Colosseo<em class="en">The Colosseum</em></span><small>80 AD</small></li>
+    <li data-target="pantheon"><span class="num">xiii</span><span>Pantheon<em class="en">Temple of All Gods</em></span><small>126 AD</small></li>
+    <li class="tour-hdr">ROMA · VI · Christian Rome</li>
+    <li data-target="stpeters"><span class="num">xiv</span><span>Basilica di San Pietro<em class="en">St. Peter's Basilica</em></span><small>1626</small></li>
   </ol>
 </div>
 
@@ -619,13 +669,14 @@ body.locked .crosshair-wrap{opacity:0.55}
 </div>
 
 <div class="welcome" id="welcome" style="display:none">
-  <div class="imprint">An Architectural Study</div>
-  <h2>Firenze <em>·</em> c. 1490</h2>
-  <div class="subtitle">Eleven monuments of Renaissance Florence, in three dimensions</div>
+  <div class="imprint">A Renaissance Architectural Study</div>
+  <h2>Donatello</h2>
+  <div class="subtitle">Florence &amp; Rome — fourteen monuments in three dimensions</div>
   <div class="grid">
+    <b>Cities</b><span>switch between <b style="display:inline">Firenze</b> and <b style="display:inline">Roma</b> at the top right</span>
     <b>Enter</b><span>click anywhere on the scene to enter first-person view</span>
     <b>Look</b><span>move your mouse — no clicking or dragging required</span>
-    <b>Move</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>⇧</kbd> sprint</span>
+    <b>Move</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · hold <kbd>⇧ Shift</kbd> to sprint</span>
     <b>Fly</b><span>press <kbd>F</kbd> for flight; then <kbd>Q</kbd>/<kbd>E</kbd> descend/ascend</span>
     <b>Inspect</b><span>click on any monument or annotation marker</span>
     <b>Release</b><span><kbd>Esc</kbd> returns to free cursor</span>
@@ -638,8 +689,8 @@ body.locked .crosshair-wrap{opacity:0.55}
 <script>
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xD6CCB3);
-scene.fog = new THREE.Fog(0xD6CCB3, 80, 360);
-const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.1, 900);
+scene.fog = new THREE.Fog(0xD6CCB3, 120, 520);
+const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.1, 1400);
 camera.position.set(-30, 14, 44);
 camera.rotation.order = 'YXZ';
 const renderer = new THREE.WebGLRenderer({antialias:true});
@@ -707,34 +758,114 @@ function win(w,h,d,x,y,z){
 }
 
 const ground = new THREE.Mesh(new THREE.CircleGeometry(340,64), new THREE.MeshStandardMaterial({color:0xB8A87E,roughness:.96}));
-ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+ground.rotation.x=-Math.PI/2; ground.receiveShadow=true;
+
+const buildings=[]; const detailHotspots=[];
+// Collision system — cylinder colliders per building.
+// Each: {x, z, radius, minY, maxY, name, isInterior?}
+const colliders = [];
+function addCollider(worldX, worldZ, radius, minY, maxY, name){
+  colliders.push({x:worldX, z:worldZ, r:radius, r2:radius*radius, minY, maxY, name});
+}
+// City groups: BOTH are always visible — one giant connected world.
+const firenzeGroup = new THREE.Group();
+const romaGroup = new THREE.Group();
+// Position Rome significantly south of Florence
+romaGroup.position.set(0, 0, 280);
+scene.add(firenzeGroup);
+scene.add(romaGroup);
+// Track which city the camera is currently closest to (for UI updates)
+let currentCity = 'firenze';
+firenzeGroup.visible = true;
+romaGroup.visible = true;
+
+function addBuilding(g,id,label,style,city='firenze'){
+  g.userData.buildingId=id;
+  g.userData.city = city;
+  if(city === 'roma') romaGroup.add(g);
+  else firenzeGroup.add(g);
+  buildings.push({group:g,id,label,style,city});
+}
+function addHotspot(parent,pos,id,city='firenze'){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(0.4,10,10),new THREE.MeshBasicMaterial({visible:false}));
+  m.position.copy(pos); m.userData.detailId=id; m.userData.city = city; parent.add(m); detailHotspots.push({mesh:m,id,city});
+}
+
+firenzeGroup.add(ground);
 [[2,12,38,0xCDBE91],[-25,-28,30,0xC3B189],[-32,26,26,0xCDBE91],[-50,-2,22,0xC8B889],[20,30,24,0xCDBE91],[34,-10,26,0xC3B189]].forEach(([x,z,r,c])=>{
   const p=new THREE.Mesh(new THREE.CircleGeometry(r,32),new THREE.MeshStandardMaterial({color:c,roughness:.93}));
-  p.rotation.x=-Math.PI/2; p.position.set(x,0.01,z); p.receiveShadow=true; scene.add(p);
+  p.rotation.x=-Math.PI/2; p.position.set(x,0.01,z); p.receiveShadow=true; firenzeGroup.add(p);
 });
 for(let i=0;i<320;i++){
   const r=5+Math.random()*125, a=Math.random()*Math.PI*2, s=.25+Math.random()*.45;
   const c=new THREE.Mesh(new THREE.CircleGeometry(s,8),new THREE.MeshBasicMaterial({color:0x5C4426,transparent:true,opacity:.12}));
-  c.position.set(Math.cos(a)*r,.02,Math.sin(a)*r); c.rotation.x=-Math.PI/2; scene.add(c);
+  c.position.set(Math.cos(a)*r,.02,Math.sin(a)*r); c.rotation.x=-Math.PI/2; firenzeGroup.add(c);
 }
 
-function hill(x,z,w,h,c){const m=new THREE.Mesh(new THREE.SphereGeometry(w,12,8),new THREE.MeshStandardMaterial({color:c,roughness:1}));m.position.set(x,-w*.55+h,z);m.scale.y=.4;m.receiveShadow=true;scene.add(m)}
-[[-110,-150,38,0,0x6F8265],[-40,-170,42,2,0x647558],[60,-160,40,1,0x6F8265],[130,-130,32,0,0x8A9C75],[-160,-80,30,0,0x647558],[150,-70,36,0,0x6F8265],[-140,120,28,-2,0x7F9263],[110,140,32,0,0x6F8265],[-90,170,30,0,0x647558]].forEach(p=>hill(...p));
+function hill(x,z,w,h,c){const m=new THREE.Mesh(new THREE.SphereGeometry(w,12,8),new THREE.MeshStandardMaterial({color:c,roughness:1}));m.position.set(x,-w*.55+h,z);m.scale.y=.4;m.receiveShadow=true;firenzeGroup.add(m)}
+[[-110,-150,38,0,0x6F8265],[-40,-170,42,2,0x647558],[60,-160,40,1,0x6F8265],[130,-130,32,0,0x8A9C75],[-160,-80,30,0,0x647558],[150,-70,36,0,0x6F8265],[-140,120,28,-2,0x7F9263]].forEach(p=>hill(...p));
 function cypress(x,z,s=1){
   const g=new THREE.Group();
   g.add(cyl(.2,.25,1*s,6,M.wood,0,.5*s,0));
   const b=new THREE.Mesh(new THREE.ConeGeometry(.9*s,5*s,8),M.cyp); b.position.y=3*s; b.castShadow=true; g.add(b);
   const t=new THREE.Mesh(new THREE.ConeGeometry(.6*s,2*s,8),M.cyp); t.position.y=6*s; t.castShadow=true; g.add(t);
-  g.position.set(x,0,z); scene.add(g);
+  g.position.set(x,0,z); firenzeGroup.add(g);
 }
-for(let i=0;i<48;i++){const a=(i/48)*Math.PI*2+Math.random()*.1; const r=85+Math.random()*30; cypress(Math.cos(a)*r,Math.sin(a)*r,.8+Math.random()*.6)}
+for(let i=0;i<32;i++){const a=(i/32)*Math.PI*2+Math.random()*.1; const r=85+Math.random()*30; cypress(Math.cos(a)*r,Math.sin(a)*r,.8+Math.random()*.6)}
 
-const buildings=[]; const detailHotspots=[];
-function addBuilding(g,id,label,style){g.userData.buildingId=id;scene.add(g);buildings.push({group:g,id,label,style})}
-function addHotspot(parent,pos,id){
-  const m=new THREE.Mesh(new THREE.SphereGeometry(0.4,10,10),new THREE.MeshBasicMaterial({visible:false}));
-  m.position.copy(pos); m.userData.detailId=id; parent.add(m); detailHotspots.push({mesh:m,id});
+// === CONNECTING ROAD (Via Cassia, the Roman road between the cities) ===
+// Florence is at z=0, Rome is at z=280. Road runs along z from ~150 to 230.
+const roadMat = new THREE.MeshStandardMaterial({color:0xA89570,roughness:.95});
+const road = new THREE.Mesh(new THREE.PlaneGeometry(6, 250), roadMat);
+road.rotation.x = -Math.PI/2; road.position.set(0, 0.05, 155);
+road.receiveShadow = true;
+scene.add(road);
+// Road shoulders
+const shoulderL = new THREE.Mesh(new THREE.PlaneGeometry(1, 250), new THREE.MeshStandardMaterial({color:0x8A7556,roughness:.96}));
+shoulderL.rotation.x = -Math.PI/2; shoulderL.position.set(-3.5, 0.04, 155);
+scene.add(shoulderL);
+const shoulderR = shoulderL.clone();
+shoulderR.position.x = 3.5;
+scene.add(shoulderR);
+// Cypress allée along the road (classic Italian landscape)
+for(let z=40;z<=270;z+=12){
+  const variation = (Math.random() - 0.5) * 2;
+  // left side
+  const g1 = new THREE.Group();
+  const s = .9 + Math.random() * .4;
+  g1.add(cyl(.2,.25,1*s,6,M.wood,0,.5*s,0));
+  const b1 = new THREE.Mesh(new THREE.ConeGeometry(.9*s,5*s,8),M.cyp); b1.position.y=3*s; b1.castShadow=true; g1.add(b1);
+  const t1 = new THREE.Mesh(new THREE.ConeGeometry(.6*s,2*s,8),M.cyp); t1.position.y=6*s; t1.castShadow=true; g1.add(t1);
+  g1.position.set(-8 + variation, 0, z);
+  scene.add(g1);
+  // right side
+  const g2 = new THREE.Group();
+  const s2 = .9 + Math.random() * .4;
+  g2.add(cyl(.2,.25,1*s2,6,M.wood,0,.5*s2,0));
+  const b2 = new THREE.Mesh(new THREE.ConeGeometry(.9*s2,5*s2,8),M.cyp); b2.position.y=3*s2; b2.castShadow=true; g2.add(b2);
+  const t2 = new THREE.Mesh(new THREE.ConeGeometry(.6*s2,2*s2,8),M.cyp); t2.position.y=6*s2; t2.castShadow=true; g2.add(t2);
+  g2.position.set(8 + variation, 0, z);
+  scene.add(g2);
 }
+// "Hills" along the road for landscape interest
+[[-50,80,32,0,0x7F9263],[40,100,28,0,0x6F8265],[-60,140,34,0,0x8A9C75],[50,170,30,0,0x6F8265],[-40,200,28,0,0x7F9263],[45,230,32,0,0x8A9C75],[-55,255,28,0,0x6F8265]].forEach(p=>{
+  const m=new THREE.Mesh(new THREE.SphereGeometry(p[2],12,8),new THREE.MeshStandardMaterial({color:p[4],roughness:1}));
+  m.position.set(p[0],-p[2]*.55+p[3],p[1]); m.scale.y=.4; m.receiveShadow=true; scene.add(m);
+});
+// Mile-marker pillars (Roman milestones) along the road
+for(let z=60;z<=260;z+=40){
+  const ms = new THREE.Group();
+  ms.add(box(0.6, 1.8, 0.6, M.stoneD, 0, 0.9, 0));
+  ms.add(cyl(0.35, 0.4, 0.4, 8, M.stoneL, 0, 2, 0));
+  ms.position.set(4.5, 0, z);
+  scene.add(ms);
+}
+// Distance signpost halfway between cities
+const sign = new THREE.Group();
+sign.add(box(0.3, 4, 0.3, M.woodD, 0, 2, 0));
+sign.add(box(3, 1.2, 0.15, M.cream, 0, 3.5, 0));
+sign.position.set(7, 0, 140);
+scene.add(sign);
 
 // ============================================================
 // IL DUOMO — peak architectural accuracy
@@ -1310,11 +1441,11 @@ addBuilding(loggia,'loggia','Loggia dei Lanzi','Late Gothic transitional');
 // ============================================================
 const arno = new THREE.Mesh(new THREE.PlaneGeometry(280,28), M.water);
 arno.rotation.x=-Math.PI/2; arno.position.set(0,0.06,-58); arno.receiveShadow=true;
-scene.add(arno);
+firenzeGroup.add(arno);
 for(let i=0;i<26;i++){
   const r = new THREE.Mesh(new THREE.PlaneGeometry(1.5+Math.random()*1.5, .18), new THREE.MeshBasicMaterial({color:0xA8B9C0,transparent:true,opacity:.45}));
   r.rotation.x=-Math.PI/2; r.position.set(-100+i*9+Math.random()*5,.08,-58+(Math.random()*4-2));
-  scene.add(r);
+  firenzeGroup.add(r);
 }
 const ponte = new THREE.Group();
 ponte.add(box(24, 1.8, 7.5, M.stoneL, 0, 1.8, 0));
@@ -1570,6 +1701,20 @@ addHotspot(pitti, new THREE.Vector3(-11, 14, 7),'pitti-mass');
 pitti.position.set(-10,0,-92); pitti.rotation.y=0.05;
 addBuilding(pitti,'pitti','Palazzo Pitti','Renaissance rusticated');
 
+// === FIRENZE COLLIDERS ===
+// Each collider matches the building's approximate footprint. Use a cylinder for simplicity.
+addCollider(0, 0, 11, 0, 25, 'duomo');             // Duomo body
+addCollider(13, 9, 3.5, 0, 22, 'campanile');       // Campanile
+addCollider(2, 22, 8, 0, 18, 'baptistery');        // Baptistery
+addCollider(-25, -25, 11, 0, 33, 'palazzo');       // Palazzo Vecchio (incl tower zone)
+addCollider(-15, -39, 9, 0, 7, 'loggia');          // Loggia dei Lanzi
+addCollider(-3, -58, 13, 0, 11, 'ponte');          // Ponte Vecchio
+addCollider(-32, 26, 17, 0, 13, 'ospedale');       // Ospedale
+addCollider(-50, -2, 17, 0, 14, 'smnovella');      // Santa Maria Novella
+addCollider(22, 32, 14, 0, 18, 'medici');          // Palazzo Medici
+addCollider(40, -10, 19, 0, 14, 'santacroce');     // Santa Croce
+addCollider(-10, -92, 22, 0, 21, 'pitti');         // Palazzo Pitti
+
 // Scattered period houses for context
 function house(x,z,w,d,h,body,roof,rot){
   const g = new THREE.Group();
@@ -1587,9 +1732,1150 @@ function house(x,z,w,d,h,body,roof,rot){
  [40,8],[44,-8],[22,-44],[30,-40],[-60,-12],[-58,16],[-44,42],
  [-40,-36],[-50,-46],[-2,42],[42,18],[-62,26],[16,-40],[-46,-15],
  [50,-28],[-66,-38],[44,-46],[36,4],[-56,40]].forEach(([x,z])=>{
-  scene.add(house(x,z,3+Math.random()*1.5,3+Math.random()*1.5,3.4+Math.random()*2.2,
+  firenzeGroup.add(house(x,z,3+Math.random()*1.5,3+Math.random()*1.5,3.4+Math.random()*2.2,
     Math.random()<.5?M.cream:M.cream2, Math.random()<.5?M.terra:M.roof, Math.random()*Math.PI*2));
 });
+
+// ============================================================
+// DUOMO INTERIOR — fully decorated walkable cathedral
+// (placed at y=-50 so it doesn't conflict with the city above)
+// ============================================================
+const duomoInterior = new THREE.Group();
+duomoInterior.position.set(0, -50, 0);
+firenzeGroup.add(duomoInterior);
+
+// === MARBLE FLOOR with elaborate inlay pattern ===
+duomoInterior.add(box(30, 0.3, 60, M.stoneL, 0, 0, 0));
+// Geometric border pattern
+for(let z=-29;z<=29;z+=2){
+  duomoInterior.add(box(28, 0.06, 0.15, M.green, 0, 0.18, z));
+}
+// Cosmati-style central aisle pattern
+for(let z=-20;z<=20;z+=4){
+  // Central diamond
+  const diamond = box(2.4, 0.06, 2.4, M.pink, 0, 0.19, z);
+  diamond.rotation.y = Math.PI/4;
+  duomoInterior.add(diamond);
+  // Inner green square
+  duomoInterior.add(box(1.2, 0.07, 1.2, M.green, 0, 0.2, z));
+  // Tiny gold center
+  duomoInterior.add(box(0.4, 0.08, 0.4, M.gold2, 0, 0.21, z));
+}
+// Side aisle patterns
+for(let z=-20;z<=20;z+=4){
+  duomoInterior.add(box(1.5, 0.06, 1.5, M.green, -7, 0.18, z));
+  duomoInterior.add(box(0.8, 0.08, 0.8, M.gold, -7, 0.19, z));
+  duomoInterior.add(box(1.5, 0.06, 1.5, M.green, 7, 0.18, z));
+  duomoInterior.add(box(0.8, 0.08, 0.8, M.gold, 7, 0.19, z));
+}
+
+// === SIDE WALLS with arched bays ===
+// Solid wall segments (so you can't walk through them)
+duomoInterior.add(box(0.6, 22, 60, M.cream, -14.5, 11, 0));
+duomoInterior.add(box(0.6, 22, 60, M.cream, 14.5, 11, 0));
+// Back wall (entrance side)
+duomoInterior.add(box(30, 22, 0.6, M.cream, 0, 11, 30));
+// Apse wall (altar end - curved)
+const apseWall = new THREE.Mesh(new THREE.CylinderGeometry(13, 13, 22, 16, 1, false, -Math.PI/2, Math.PI), M.cream);
+apseWall.position.set(0, 11, -33);
+duomoInterior.add(apseWall);
+
+// Nave piers and arches
+for(let z=-25;z<=25;z+=5){
+  duomoInterior.add(box(1.4, 18, 1.4, M.stoneL, -13, 9, z));
+  duomoInterior.add(box(1.4, 18, 1.4, M.stoneL, 13, 9, z));
+  // pier capitals
+  duomoInterior.add(box(1.8, 0.8, 1.8, M.pietraD, -13, 18.4, z));
+  duomoInterior.add(box(1.8, 0.8, 1.8, M.pietraD, 13, 18.4, z));
+  if(z<25){
+    const archL = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.3, 8, 18, Math.PI), M.cream2);
+    archL.position.set(-13, 9, z+2.5); archL.rotation.y = Math.PI/2;
+    duomoInterior.add(archL);
+    const archR = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.3, 8, 18, Math.PI), M.cream2);
+    archR.position.set(13, 9, z+2.5); archR.rotation.y = -Math.PI/2;
+    duomoInterior.add(archR);
+  }
+}
+
+// === STAINED GLASS WINDOWS (richly colored, emissive) ===
+const stainColors = [
+  {c:0x8B4090, e:0xC85AB0},  // purple
+  {c:0x3060A0, e:0x4080C0},  // blue
+  {c:0xC83020, e:0xE05040},  // red
+  {c:0x4A8030, e:0x70A050},  // green
+  {c:0xA89020, e:0xC8B040},  // amber
+  {c:0x6030A0, e:0x8050C0},  // violet
+];
+for(let z=-25;z<=25;z+=5){
+  if(z >= 25) continue;
+  const ci = Math.abs(z/5) % stainColors.length;
+  const cdata = stainColors[Math.floor(ci)];
+  const stainGlass = new THREE.MeshStandardMaterial({color:cdata.c, emissive:cdata.e, emissiveIntensity:0.7, roughness:.4});
+  // Left window
+  const winL = new THREE.Mesh(new THREE.BoxGeometry(0.25, 5, 2.2), stainGlass);
+  winL.position.set(-14.3, 12, z+2.5);
+  duomoInterior.add(winL);
+  // window tracery (cross pattern in stoneD)
+  duomoInterior.add(box(0.3, 5.2, 0.15, M.stoneD, -14.35, 12, z+2.5));
+  duomoInterior.add(box(0.3, 0.15, 2.4, M.stoneD, -14.35, 12, z+2.5));
+  duomoInterior.add(box(0.3, 0.15, 2.4, M.stoneD, -14.35, 13.5, z+2.5));
+  duomoInterior.add(box(0.3, 0.15, 2.4, M.stoneD, -14.35, 10.5, z+2.5));
+  // Right window
+  const ci2 = (Math.floor(ci)+3) % stainColors.length;
+  const cdata2 = stainColors[ci2];
+  const stainGlass2 = new THREE.MeshStandardMaterial({color:cdata2.c, emissive:cdata2.e, emissiveIntensity:0.7, roughness:.4});
+  const winR = new THREE.Mesh(new THREE.BoxGeometry(0.25, 5, 2.2), stainGlass2);
+  winR.position.set(14.3, 12, z+2.5);
+  duomoInterior.add(winR);
+  duomoInterior.add(box(0.3, 5.2, 0.15, M.stoneD, 14.35, 12, z+2.5));
+  duomoInterior.add(box(0.3, 0.15, 2.4, M.stoneD, 14.35, 12, z+2.5));
+  duomoInterior.add(box(0.3, 0.15, 2.4, M.stoneD, 14.35, 13.5, z+2.5));
+  duomoInterior.add(box(0.3, 0.15, 2.4, M.stoneD, 14.35, 10.5, z+2.5));
+}
+
+// === VAULTED CEILING ===
+for(let z=-25;z<=25;z+=5){
+  const vault = new THREE.Mesh(new THREE.SphereGeometry(13, 16, 8, 0, Math.PI*2, 0, Math.PI/2), M.cream);
+  vault.position.set(0, 18, z);
+  vault.scale.set(1, 0.5, 0.4);
+  vault.rotation.x = Math.PI;
+  duomoInterior.add(vault);
+}
+// Ribs on the vault (Gothic ribbed vault)
+for(let z=-25;z<=25;z+=5){
+  duomoInterior.add(box(0.25, 0.4, 26, M.stoneD, 0, 19.5, z));
+}
+for(let z=-23;z<=23;z+=5){
+  // cross ribs at each bay
+  duomoInterior.add(box(26, 0.4, 0.25, M.stoneD, 0, 19.5, z));
+}
+
+// === OCTAGONAL CROSSING + DOME INTERIOR (Vasari's Last Judgment) ===
+duomoInterior.add(cyl(13.5, 13.5, 1.0, 8, M.stoneD, 0, 18.5, -32));
+duomoInterior.add(cyl(13.2, 13.2, 0.3, 8, M.gold, 0, 19.2, -32));
+// Dome interior
+const innerDome = new THREE.Mesh(new THREE.SphereGeometry(13, 8, 14, 0, Math.PI*2, 0, Math.PI/2), M.parchment);
+innerDome.position.set(0, 19, -32);
+innerDome.scale.y = 1.4;
+innerDome.rotation.x = Math.PI;
+duomoInterior.add(innerDome);
+// 8 white marble ribs visible inside
+for(let i=0;i<8;i++){
+  const a = i*Math.PI/4 + Math.PI/8;
+  const innerRib = new THREE.Mesh(new THREE.BoxGeometry(0.4, 20, 0.5), M.whiteB);
+  innerRib.position.set(Math.cos(a)*12.4, 27, Math.sin(a)*12.4 + (-32));
+  innerRib.rotation.y = -a;
+  duomoInterior.add(innerRib);
+}
+// === VASARI'S "LAST JUDGMENT" FRESCO === — bands of colored figures around dome
+// 4 horizontal bands of fresco panels, each with different scene
+const frescoColors = [
+  new THREE.MeshStandardMaterial({color:0x6A3520, emissive:0x4A2410, emissiveIntensity:0.15, roughness:.85}), // dark damned
+  new THREE.MeshStandardMaterial({color:0x8A5530, emissive:0x6A3520, emissiveIntensity:0.15, roughness:.85}), // earthly
+  new THREE.MeshStandardMaterial({color:0xA88040, emissive:0x8A6028, emissiveIntensity:0.2, roughness:.85}),  // saints
+  new THREE.MeshStandardMaterial({color:0xC8A858, emissive:0xA88438, emissiveIntensity:0.25, roughness:.8}),  // heavenly gold
+];
+for(let band=0;band<4;band++){
+  const yLevel = 22 + band*2.2;
+  const radius = 12 - band*0.4;
+  for(let i=0;i<8;i++){
+    const a = i*Math.PI/4 + Math.PI/8;
+    // panel
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(6, 2), frescoColors[band]);
+    panel.position.set(Math.cos(a)*radius, yLevel, Math.sin(a)*radius + (-32));
+    panel.lookAt(0, yLevel, -32);
+    duomoInterior.add(panel);
+    // Tiny figures suggested with dots of paint
+    for(let f=0;f<5;f++){
+      const figColor = band >= 2 ? M.gold2 : M.terra;
+      const fig = sph(0.12, 6, figColor,
+        Math.cos(a)*radius - Math.sin(a)*(f-2)*0.8,
+        yLevel,
+        Math.sin(a)*radius + Math.cos(a)*(f-2)*0.8 + (-32));
+      duomoInterior.add(fig);
+    }
+  }
+}
+// Christ figure in apex of dome (golden, large)
+duomoInterior.add(sph(0.8, 16, M.gold2, 0, 32, -32));
+duomoInterior.add(cyl(0.25, 0.3, 1.2, 12, M.gold, 0, 31, -32));
+// Aura/halo around Christ
+const halo = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.15, 8, 24), M.gold);
+halo.position.set(0, 32, -32); halo.rotation.x = Math.PI/2;
+duomoInterior.add(halo);
+
+// === HIGH ALTAR ===
+// Altar platform (3 steps)
+duomoInterior.add(box(12, 0.4, 6, M.stoneL, 0, 0.2, -32));
+duomoInterior.add(box(10, 0.4, 5, M.pink, 0, 0.6, -32));
+duomoInterior.add(box(8, 0.4, 4, M.stoneD, 0, 1.0, -32));
+// Altar table itself (white marble)
+duomoInterior.add(box(6, 1.4, 2.5, M.whiteB, 0, 1.9, -32));
+duomoInterior.add(box(6.4, 0.25, 2.8, M.gold, 0, 2.65, -32));
+// Tabernacle (small ornate box on altar)
+duomoInterior.add(box(2, 1.5, 1, M.gold2, 0, 3.55, -32));
+duomoInterior.add(box(2.2, 0.2, 1.2, M.gold, 0, 4.4, -32));
+duomoInterior.add(cone(0.5, 0.7, 8, M.gold, 0, 4.85, -32));
+// Massive crucifix behind altar
+duomoInterior.add(box(0.35, 6, 0.35, M.woodD, 0, 6, -34));
+duomoInterior.add(box(2.5, 0.35, 0.35, M.woodD, 0, 7.5, -34));
+// Christ figure on cross (small white marble)
+duomoInterior.add(box(0.4, 1.5, 0.2, M.whiteB, 0, 7, -33.7));
+duomoInterior.add(sph(0.18, 12, M.whiteB, 0, 7.9, -33.7));
+// Tall candlesticks flanking altar (6 candles)
+for(let i=-2;i<=2;i++){
+  if(i===0) continue;
+  duomoInterior.add(cyl(0.12, 0.15, 2.5, 8, M.gold2, i*1.4, 1.25, -33));
+  duomoInterior.add(cyl(0.05, 0.05, 0.5, 6, M.whiteB, i*1.4, 2.75, -33));
+  // flame
+  duomoInterior.add(sph(0.07, 8, new THREE.MeshStandardMaterial({color:0xFFD060, emissive:0xFFAA20, emissiveIntensity:1.5}), i*1.4, 3.05, -33));
+}
+
+// === PEWS (wooden benches arranged in nave) ===
+for(let z=-20;z<=18;z+=2.5){
+  // Left side
+  duomoInterior.add(box(8, 0.5, 0.7, M.woodD, -4.5, 0.9, z));
+  duomoInterior.add(box(8, 1.2, 0.2, M.woodD, -4.5, 1.5, z-0.3));
+  // Right side
+  duomoInterior.add(box(8, 0.5, 0.7, M.woodD, 4.5, 0.9, z));
+  duomoInterior.add(box(8, 1.2, 0.2, M.woodD, 4.5, 1.5, z-0.3));
+}
+
+// === SIDE CHAPELS / NICHES along walls ===
+const sideChapels = [-18, -10, 0, 10, 18];
+for(const z of sideChapels){
+  // Left chapel niche
+  duomoInterior.add(box(2, 5, 0.3, M.stoneD, -13.5, 4, z));
+  duomoInterior.add(box(1.8, 0.4, 0.5, M.stoneL, -13.5, 6.3, z));
+  // Painting in niche (a colored panel suggesting a religious scene)
+  const paintColor = z<0 ? new THREE.MeshStandardMaterial({color:0x6A4520, emissive:0x4A2810, emissiveIntensity:0.15, roughness:.7})
+                          : new THREE.MeshStandardMaterial({color:0x8A5040, emissive:0x6A3020, emissiveIntensity:0.15, roughness:.7});
+  duomoInterior.add(new THREE.Mesh(new THREE.PlaneGeometry(1.5, 3.5), paintColor).translateX(-13.4).translateY(3.8).translateZ(z).rotateY(Math.PI/2));
+  // Gold figure detail on painting
+  duomoInterior.add(sph(0.18, 8, M.gold2, -13.35, 4.5, z));
+  // Statue on plinth below (in some chapels)
+  if(Math.abs(z) > 5){
+    duomoInterior.add(box(0.8, 1.5, 0.8, M.stoneD, -12.5, 0.95, z));
+    duomoInterior.add(cyl(0.18, 0.25, 1.2, 12, M.whiteB, -12.5, 2.3, z));
+    duomoInterior.add(sph(0.18, 12, M.whiteB, -12.5, 3.05, z));
+  }
+  // Right chapel
+  duomoInterior.add(box(2, 5, 0.3, M.stoneD, 13.5, 4, z));
+  duomoInterior.add(box(1.8, 0.4, 0.5, M.stoneL, 13.5, 6.3, z));
+  duomoInterior.add(new THREE.Mesh(new THREE.PlaneGeometry(1.5, 3.5), paintColor).translateX(13.4).translateY(3.8).translateZ(z).rotateY(-Math.PI/2));
+  duomoInterior.add(sph(0.18, 8, M.gold2, 13.35, 4.5, z));
+  if(Math.abs(z) > 5){
+    duomoInterior.add(box(0.8, 1.5, 0.8, M.stoneD, 12.5, 0.95, z));
+    duomoInterior.add(cyl(0.18, 0.25, 1.2, 12, M.whiteB, 12.5, 2.3, z));
+    duomoInterior.add(sph(0.18, 12, M.whiteB, 12.5, 3.05, z));
+  }
+}
+
+// === CONFESSIONAL BOOTHS (along back of nave) ===
+for(let side of [-1, 1]){
+  const cb = new THREE.Group();
+  cb.add(box(2.5, 3, 1.5, M.woodD, 0, 1.5, 0));
+  cb.add(box(2.8, 0.3, 1.7, M.wood, 0, 3.15, 0));
+  // Central door
+  cb.add(box(0.9, 2.5, 0.05, M.ink, 0, 1.4, 0.76));
+  // Side screen (carved lattice suggested)
+  cb.add(box(0.6, 0.8, 0.05, M.gold2, -0.8, 1.8, 0.76));
+  cb.add(box(0.6, 0.8, 0.05, M.gold2, 0.8, 1.8, 0.76));
+  // Cross on top
+  cb.add(box(0.08, 0.6, 0.08, M.gold, 0, 3.6, 0));
+  cb.add(box(0.4, 0.08, 0.08, M.gold, 0, 3.45, 0));
+  cb.position.set(side * 10, 0, 25);
+  duomoInterior.add(cb);
+}
+
+// === CHOIR STALLS (carved wooden seats near altar) ===
+for(let i=-3;i<=3;i++){
+  duomoInterior.add(box(0.8, 2, 0.8, M.woodD, i*1.2, 1, -25));
+  duomoInterior.add(box(0.7, 0.5, 0.1, M.wood, i*1.2, 2.2, -25.3));
+}
+
+// === COLUMNS down nave clearing aisles ===
+for(let z=-20;z<=20;z+=8){
+  duomoInterior.add(cyl(0.5, 0.6, 16, 12, M.pietra, -10, 8, z));
+  duomoInterior.add(cyl(0.5, 0.6, 16, 12, M.pietra, 10, 8, z));
+  duomoInterior.add(cyl(0.75, 0.6, 0.6, 12, M.pietraD, -10, 16.3, z));
+  duomoInterior.add(cyl(0.75, 0.6, 0.6, 12, M.pietraD, 10, 16.3, z));
+  // small carved capital details
+  duomoInterior.add(sph(0.15, 8, M.gold, -10.4, 16.4, z));
+  duomoInterior.add(sph(0.15, 8, M.gold, -9.6, 16.4, z));
+  duomoInterior.add(sph(0.15, 8, M.gold, 10.4, 16.4, z));
+  duomoInterior.add(sph(0.15, 8, M.gold, 9.6, 16.4, z));
+}
+
+// === HANGING ORNAMENTAL LAMPS ===
+for(let z=-18;z<=18;z+=6){
+  // chain
+  duomoInterior.add(cyl(0.02, 0.02, 5, 4, M.gold, 0, 15.5, z));
+  // brass lamp
+  duomoInterior.add(sph(0.4, 12, M.gold2, 0, 13, z));
+  // flame
+  duomoInterior.add(sph(0.1, 8, new THREE.MeshStandardMaterial({color:0xFFD060, emissive:0xFFAA20, emissiveIntensity:2.0}), 0, 12.8, z));
+}
+
+// === LIGHTING (warm interior glow) ===
+const interiorLight = new THREE.PointLight(0xFFE0A0, 1.6, 60, 1.5);
+interiorLight.position.set(0, 26, -32);
+duomoInterior.add(interiorLight);
+const interiorLight2 = new THREE.PointLight(0xFFD080, 1.2, 50, 1.5);
+interiorLight2.position.set(0, 8, 0);
+duomoInterior.add(interiorLight2);
+const interiorLight3 = new THREE.PointLight(0xFFC890, 0.9, 40, 1.5);
+interiorLight3.position.set(0, 5, 20);
+duomoInterior.add(interiorLight3);
+// Cooler light from stained glass windows
+const sgLightL = new THREE.PointLight(0x6080C0, 0.6, 30, 2);
+sgLightL.position.set(-10, 12, 0);
+duomoInterior.add(sgLightL);
+const sgLightR = new THREE.PointLight(0xC080A0, 0.6, 30, 2);
+sgLightR.position.set(10, 12, 0);
+duomoInterior.add(sgLightR);
+
+// === ENTRANCE MARKER ===
+const duomoEntry = new THREE.Group();
+duomoEntry.userData.buildingId = 'duomo-interior';
+const entryMarker = new THREE.Mesh(new THREE.CircleGeometry(2, 24), new THREE.MeshStandardMaterial({color:0xA88829, emissive:0x9C7E22, emissiveIntensity:0.3}));
+entryMarker.rotation.x = -Math.PI/2;
+entryMarker.position.set(0, 0.1, 14);
+duomoEntry.add(entryMarker);
+firenzeGroup.add(duomoEntry);
+buildings.push({group:duomoEntry, id:'duomo-interior', label:'Enter the Duomo', style:'cathedral interior', city:'firenze'});
+
+// ============================================================
+// ROMA — Imperial & Christian Rome
+// All Roman buildings are offset substantially so the two cities don't overlap
+// We use a translation built into romaGroup
+// ============================================================
+
+// Ground for Rome (different earth tone)
+const romaGround = new THREE.Mesh(new THREE.CircleGeometry(340,64), new THREE.MeshStandardMaterial({color:0xC4A582,roughness:.96}));
+romaGround.rotation.x=-Math.PI/2; romaGround.receiveShadow=true;
+romaGroup.add(romaGround);
+// Roma piazzas
+[[0,-30,40,0xD9BD92],[-40,30,28,0xCFB385],[40,30,28,0xCFB385]].forEach(([x,z,r,c])=>{
+  const p=new THREE.Mesh(new THREE.CircleGeometry(r,32),new THREE.MeshStandardMaterial({color:c,roughness:.93}));
+  p.rotation.x=-Math.PI/2; p.position.set(x,0.01,z); p.receiveShadow=true; romaGroup.add(p);
+});
+// Roma cobble dots
+for(let i=0;i<280;i++){
+  const r=5+Math.random()*120, a=Math.random()*Math.PI*2, s=.25+Math.random()*.45;
+  const c=new THREE.Mesh(new THREE.CircleGeometry(s,8),new THREE.MeshBasicMaterial({color:0x6A4F2E,transparent:true,opacity:.13}));
+  c.position.set(Math.cos(a)*r,.02,Math.sin(a)*r); c.rotation.x=-Math.PI/2; romaGroup.add(c);
+}
+// Roma hills
+function romaHill(x,z,w,h,c){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(w,12,8),new THREE.MeshStandardMaterial({color:c,roughness:1}));
+  m.position.set(x,-w*.55+h,z); m.scale.y=.4; m.receiveShadow=true; romaGroup.add(m);
+}
+[[-110,-150,38,0,0x8E9F6D],[60,-160,40,1,0x7D8E5E],[130,-130,32,0,0x99AA75],[-160,-80,30,0,0x7D8E5E],[150,-70,36,0,0x8E9F6D],[110,140,32,0,0x7D8E5E]].forEach(p=>romaHill(...p));
+// Cypress trees in Rome too
+for(let i=0;i<30;i++){
+  const a=(i/30)*Math.PI*2+Math.random()*.1, r=90+Math.random()*30;
+  const g = new THREE.Group();
+  const s = .9+Math.random()*.5;
+  g.add(cyl(.2,.25,1*s,6,M.wood,0,.5*s,0));
+  const b=new THREE.Mesh(new THREE.ConeGeometry(.9*s,5*s,8),M.cyp); b.position.y=3*s; b.castShadow=true; g.add(b);
+  const t=new THREE.Mesh(new THREE.ConeGeometry(.6*s,2*s,8),M.cyp); t.position.y=6*s; t.castShadow=true; g.add(t);
+  g.position.set(Math.cos(a)*r, 0, Math.sin(a)*r);
+  romaGroup.add(g);
+}
+
+// === COLOSSEO (Colosseum) — elliptical Flavian Amphitheater ===
+const colosseum = new THREE.Group();
+const colW = 18; // semi-major axis
+const colD = 15; // semi-minor axis
+// Base platform
+const baseShape = new THREE.Shape();
+for(let i=0;i<=64;i++){
+  const a = (i/64)*Math.PI*2;
+  baseShape[i===0?'moveTo':'lineTo'](Math.cos(a)*colW*1.05, Math.sin(a)*colD*1.05);
+}
+const baseGeom = new THREE.ExtrudeGeometry(baseShape, {depth:0.6, bevelEnabled:false});
+const colBase = new THREE.Mesh(baseGeom, M.stoneD);
+colBase.rotation.x = Math.PI/2; colBase.position.y = 0.6; colBase.castShadow=true; colBase.receiveShadow=true;
+colosseum.add(colBase);
+
+// 4-tier elliptical wall with arches
+const NUM_ARCHES = 40;
+const tierHeights = [4.8, 4.8, 4.8, 5.0]; // 3 arched + 1 attic
+const tierYs = [0.6, 5.4, 10.2, 15.0];
+for(let tier=0;tier<4;tier++){
+  const ty = tierYs[tier];
+  const th = tierHeights[tier];
+  // wall ring
+  for(let i=0;i<NUM_ARCHES;i++){
+    const a = (i/NUM_ARCHES)*Math.PI*2;
+    const x = Math.cos(a)*colW;
+    const z = Math.sin(a)*colD;
+    // pier (block between arches)
+    const pier = box(1.4, th, 0.9, M.stone, x, ty + th/2, z);
+    pier.rotation.y = -a + Math.PI/2;
+    colosseum.add(pier);
+    // arch opening (3 lower tiers only)
+    if(tier < 3 && i % 2 === 0){
+      const archX = Math.cos(a + Math.PI/NUM_ARCHES)*colW;
+      const archZ = Math.sin(a + Math.PI/NUM_ARCHES)*colD;
+      // dark opening
+      const opening = win(0.9, th*0.7, 0.3, archX, ty + th*0.4, archZ);
+      opening.rotation.y = -(a + Math.PI/NUM_ARCHES) + Math.PI/2;
+      colosseum.add(opening);
+      // arch top
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.1, 6, 12, Math.PI), M.stoneL);
+      arch.position.set(archX, ty + th*0.78, archZ);
+      arch.rotation.y = -(a + Math.PI/NUM_ARCHES) + Math.PI/2;
+      colosseum.add(arch);
+      // engaged column on the pier (different order per tier: Doric, Ionic, Corinthian)
+      const colCol = cyl(0.18, 0.18, th*0.85, 10, M.stoneL, x, ty + th*0.45, z);
+      colCol.rotation.y = -a + Math.PI/2;
+      colCol.position.x = x + Math.cos(a)*0.5;
+      colCol.position.z = z + Math.sin(a)*0.5;
+      colosseum.add(colCol);
+      // capital — flared for upper tiers
+      const cap = cyl(0.25, 0.18, 0.3, 10, M.stoneL, x + Math.cos(a)*0.5, ty + th*0.88, z + Math.sin(a)*0.5);
+      colosseum.add(cap);
+    }
+  }
+  // horizontal cornice between tiers
+  if(tier < 3){
+    const corniceShape = new THREE.Shape();
+    for(let i=0;i<=64;i++){
+      const a = (i/64)*Math.PI*2;
+      corniceShape[i===0?'moveTo':'lineTo'](Math.cos(a)*(colW+0.3), Math.sin(a)*(colD+0.3));
+    }
+    const cornHole = new THREE.Path();
+    for(let i=0;i<=64;i++){
+      const a = (i/64)*Math.PI*2;
+      cornHole[i===0?'moveTo':'lineTo'](Math.cos(a)*(colW-0.8), Math.sin(a)*(colD-0.8));
+    }
+    corniceShape.holes.push(cornHole);
+    const cornGeom = new THREE.ExtrudeGeometry(corniceShape, {depth:0.4, bevelEnabled:false});
+    const cornice = new THREE.Mesh(cornGeom, M.stoneD);
+    cornice.rotation.x = Math.PI/2; cornice.position.y = ty + th + 0.4;
+    colosseum.add(cornice);
+  }
+}
+// Damaged/collapsed section (the Colosseum's southern wall is mostly gone)
+// Remove ~1/3 of the outer arches at one section by overlaying broken ruins
+for(let i=0;i<NUM_ARCHES*0.4;i++){
+  const a = Math.PI*0.3 + (i/NUM_ARCHES)*Math.PI*0.8;
+  // rubble piles
+  const rubble = sph(0.5 + Math.random()*0.4, 8, M.stoneD, Math.cos(a)*colW, 0.5, Math.sin(a)*colD);
+  rubble.scale.y = 0.5;
+  // Note: we don't remove arches but the "ruined look" is simulated with rubble at ground
+}
+// Inner ellipse (arena floor visible from above)
+const arenaShape = new THREE.Shape();
+for(let i=0;i<=64;i++){
+  const a = (i/64)*Math.PI*2;
+  arenaShape[i===0?'moveTo':'lineTo'](Math.cos(a)*colW*0.55, Math.sin(a)*colD*0.55);
+}
+const arenaGeom = new THREE.ExtrudeGeometry(arenaShape, {depth:0.3, bevelEnabled:false});
+const arena = new THREE.Mesh(arenaGeom, M.rust);
+arena.rotation.x = Math.PI/2; arena.position.y = 0.5;
+colosseum.add(arena);
+// Tiered seating (cavea) — simulated with concentric rings rising toward outer wall
+for(let ring=0;ring<5;ring++){
+  const innerRad = colW*0.6 + ring*1.8;
+  const innerRadD = colD*0.6 + ring*1.5;
+  const ringShape = new THREE.Shape();
+  for(let i=0;i<=64;i++){
+    const a = (i/64)*Math.PI*2;
+    ringShape[i===0?'moveTo':'lineTo'](Math.cos(a)*(innerRad+1), Math.sin(a)*(innerRadD+1));
+  }
+  const ringHole = new THREE.Path();
+  for(let i=0;i<=64;i++){
+    const a = (i/64)*Math.PI*2;
+    ringHole[i===0?'moveTo':'lineTo'](Math.cos(a)*innerRad, Math.sin(a)*innerRadD);
+  }
+  ringShape.holes.push(ringHole);
+  const rGeom = new THREE.ExtrudeGeometry(ringShape, {depth:1.5, bevelEnabled:false});
+  const r = new THREE.Mesh(rGeom, M.stone);
+  r.rotation.x = Math.PI/2; r.position.y = 0.6 + ring*1.5;
+  colosseum.add(r);
+}
+
+addHotspot(colosseum, new THREE.Vector3(0,8,colD-1),'col-arches','roma');
+addHotspot(colosseum, new THREE.Vector3(0,16,colD-2),'col-orders','roma');
+addHotspot(colosseum, new THREE.Vector3(0,1,0),'col-arena','roma');
+colosseum.position.set(-40, 0, -10);
+addBuilding(colosseum,'colosseum','Colosseo · The Colosseum','Roman amphitheater · 80 AD','roma');
+
+// === PANTHEON ===
+const pantheon = new THREE.Group();
+// Cylindrical drum (the main body)
+pantheon.add(cyl(11, 11, 11, 32, M.cream, 0, 5.5, 0));
+// Drum cornice
+pantheon.add(cyl(11.2, 11.2, 0.5, 32, M.stoneD, 0, 11.0, 0));
+pantheon.add(cyl(11.3, 11.3, 0.3, 32, M.stoneL, 0, 11.3, 0));
+// Drum horizontal bands (suggested rustication / blind arches at lower level)
+for(let i=0;i<24;i++){
+  const a = i*Math.PI/12;
+  // shallow niches
+  const niche = box(1.5, 4, 0.15, M.stoneD, Math.cos(a)*11.01, 4, Math.sin(a)*11.01);
+  niche.rotation.y = -a + Math.PI/2;
+  pantheon.add(niche);
+}
+// The dome — hemispherical
+const pDome = new THREE.Mesh(new THREE.SphereGeometry(11, 32, 16, 0, Math.PI*2, 0, Math.PI/2), M.cream2);
+pDome.position.y = 11.5; pDome.castShadow=true; pDome.receiveShadow=true;
+pantheon.add(pDome);
+// Oculus — open hole at top of dome
+const oculusFrame = new THREE.Mesh(new THREE.TorusGeometry(2, 0.3, 8, 24), M.stoneD);
+oculusFrame.position.y = 22.0; oculusFrame.rotation.x = Math.PI/2;
+pantheon.add(oculusFrame);
+// "Sky" visible through oculus (suggested with bright disc)
+const oculusSky = new THREE.Mesh(new THREE.CircleGeometry(1.8, 24), new THREE.MeshBasicMaterial({color:0xFFE8B5}));
+oculusSky.rotation.x = -Math.PI/2;
+oculusSky.position.y = 21.95;
+pantheon.add(oculusSky);
+// Coffered ceiling rings (simulated from outside as small lines on dome)
+for(let r=0;r<5;r++){
+  const radius = 10.5 - r*1.7;
+  const ringHeight = 11.5 + r*2.0;
+  const cof = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.06, 4, 32), M.stoneD);
+  cof.position.y = ringHeight;
+  cof.rotation.x = Math.PI/2;
+  pantheon.add(cof);
+}
+// Stepped exterior of dome (the Pantheon has visible steps on the outside lower half)
+for(let r=0;r<4;r++){
+  const stepRad = 10.5 - r*0.45;
+  pantheon.add(cyl(stepRad, stepRad, 0.5, 32, M.stoneL, 0, 11.6 + r*0.5, 0));
+}
+// PORTICO — 16 monolithic granite columns (8 across front, 2 rows)
+const porticoZ = 13;
+// portico floor
+pantheon.add(box(20, 0.5, 8, M.stoneL, 0, 0.25, porticoZ));
+pantheon.add(box(20.5, 0.4, 8.5, M.stoneD, 0, 0.6, porticoZ));
+// 8 front columns
+for(let i=0;i<8;i++){
+  const cx = -8.4 + i*2.4;
+  // base
+  pantheon.add(cyl(0.62, 0.65, 0.4, 12, M.pietraD, cx, 0.95, porticoZ + 2.5));
+  // shaft (granite, single piece in reality)
+  pantheon.add(cyl(0.5, 0.55, 11, 14, M.stoneD, cx, 6.65, porticoZ + 2.5));
+  // Corinthian capital
+  pantheon.add(cyl(0.78, 0.55, 0.9, 14, M.pietraD, cx, 12.6, porticoZ + 2.5));
+  // small leaf-suggestion ornaments
+  pantheon.add(sph(0.15, 8, M.stoneD, cx - 0.5, 12.4, porticoZ + 2.5));
+  pantheon.add(sph(0.15, 8, M.stoneD, cx + 0.5, 12.4, porticoZ + 2.5));
+}
+// 4 back row columns (between front and drum)
+for(let i=0;i<4;i++){
+  const cx = -5.4 + i*3.6;
+  pantheon.add(cyl(0.62, 0.65, 0.4, 12, M.pietraD, cx, 0.95, porticoZ - 0.5));
+  pantheon.add(cyl(0.5, 0.55, 11, 14, M.stoneD, cx, 6.65, porticoZ - 0.5));
+  pantheon.add(cyl(0.78, 0.55, 0.9, 14, M.pietraD, cx, 12.6, porticoZ - 0.5));
+}
+// Entablature
+pantheon.add(box(20, 1.5, 8, M.cream2, 0, 13.8, porticoZ));
+pantheon.add(box(20.2, 0.4, 8.2, M.stoneD, 0, 14.7, porticoZ));
+// PEDIMENT (triangular gable)
+const pPedShape = new THREE.Shape();
+pPedShape.moveTo(-10, 0); pPedShape.lineTo(10, 0); pPedShape.lineTo(0, 4); pPedShape.lineTo(-10, 0);
+const pPedGeom = new THREE.ExtrudeGeometry(pPedShape, {depth:6, bevelEnabled:false});
+const pPed = new THREE.Mesh(pPedGeom, M.cream);
+pPed.position.set(0, 15, porticoZ + 3); pPed.castShadow=true;
+pantheon.add(pPed);
+// Pediment frame
+pantheon.add(box(20.5, 0.3, 0.4, M.stoneD, 0, 15, porticoZ + 4.1));
+// Bronze rosettes/inscription suggested on portico back wall
+pantheon.add(box(8, 1.5, 0.2, M.gold, 0, 13.2, porticoZ - 1.2));
+// Main door (massive bronze)
+pantheon.add(box(4, 7, 0.4, M.gold2, 0, 4, porticoZ - 1.8));
+pantheon.add(box(4.4, 7.2, 0.2, M.gold, 0, 4, porticoZ - 2.0));
+
+addHotspot(pantheon, new THREE.Vector3(0,16,0),'pan-dome','roma');
+addHotspot(pantheon, new THREE.Vector3(0,22,0),'pan-oculus','roma');
+addHotspot(pantheon, new THREE.Vector3(0,7,porticoZ+2),'pan-portico','roma');
+pantheon.position.set(35, 0, 30);
+addBuilding(pantheon,'pantheon','Pantheon · Temple of All Gods','Roman concrete · 126 AD','roma');
+
+// === BASILICA DI SAN PIETRO (St. Peter's Basilica) ===
+const stPeters = new THREE.Group();
+// Main basilica body
+stPeters.add(box(35, 16, 40, M.cream, 0, 8, 0));
+// Side aisle bodies (lower)
+stPeters.add(box(15, 10, 40, M.cream, -25, 5, 0));
+stPeters.add(box(15, 10, 40, M.cream, 25, 5, 0));
+// Transepts (cross arms)
+stPeters.add(box(50, 12, 14, M.cream, 0, 6, -15));
+// Apse (rear semicircle)
+const apse = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 14, 16, 1, false, -Math.PI/2, Math.PI), M.cream);
+apse.position.set(0, 7, -23); apse.rotation.y = Math.PI;
+stPeters.add(apse);
+// Pitched roof
+stPeters.add(box(35.1, 0.5, 40.1, M.stoneL, 0, 16.2, 0));
+
+// === Maderno's facade ===
+const facZ = 20.1;
+// Main facade plate
+stPeters.add(box(50, 18, 0.5, M.cream, 0, 9, facZ));
+// Heavy attic above main entrance
+stPeters.add(box(50, 4, 0.3, M.cream2, 0, 20, facZ));
+stPeters.add(box(51, 0.5, 0.5, M.stoneD, 0, 18, facZ + 0.1));
+stPeters.add(box(51, 0.5, 0.5, M.stoneD, 0, 22, facZ + 0.1));
+// 8 giant Corinthian columns + 4 pilasters across facade
+for(let i=0;i<8;i++){
+  const cx = -22 + i*6.3;
+  // pedestal
+  stPeters.add(box(1.6, 2, 1.6, M.stoneD, cx, 1, facZ + 0.5));
+  // shaft
+  stPeters.add(cyl(0.6, 0.7, 14, 14, M.cream2, cx, 9, facZ + 0.5));
+  // capital
+  stPeters.add(cyl(0.9, 0.7, 0.9, 14, M.stoneD, cx, 16.45, facZ + 0.5));
+}
+// Statues atop attic (13 figures including Christ + apostles)
+for(let i=0;i<13;i++){
+  const cx = -22 + i*3.7;
+  const statBase = box(0.8, 0.5, 0.5, M.stoneD, cx, 22.5, facZ + 0.4);
+  stPeters.add(statBase);
+  const statBody = cyl(0.22, 0.32, 1.4, 12, M.cream2, cx, 23.45, facZ + 0.4);
+  stPeters.add(statBody);
+  // arms suggested
+  stPeters.add(box(0.5, 0.15, 0.25, M.cream2, cx, 23.6, facZ + 0.4));
+  // head
+  stPeters.add(sph(0.16, 12, M.cream2, cx, 24.3, facZ + 0.4));
+  // Christ (center, taller, with cross)
+  if(i === 6){
+    statBody.scale.set(1.3, 1.25, 1.3);
+    // cross
+    stPeters.add(box(0.06, 1, 0.06, M.stoneD, cx, 25.2, facZ + 0.4));
+    stPeters.add(box(0.5, 0.06, 0.06, M.stoneD, cx, 25.1, facZ + 0.4));
+  }
+}
+// Five entrance doors
+for(let i=-2;i<=2;i++){
+  const dx = i*5.5;
+  const dw = (i===0) ? 4 : 2.8;
+  const dh = (i===0) ? 8 : 6;
+  stPeters.add(box(dw, dh, 0.3, M.gold2, dx, dh/2, facZ + 0.2));
+  stPeters.add(box(dw + 0.3, dh + 0.3, 0.15, M.gold, dx, dh/2, facZ + 0.05));
+  // arch over central door (the famous "Holy Door")
+  if(i === 0){
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.2, 8, 16, Math.PI), M.stoneD);
+    arch.position.set(dx, 8, facZ + 0.3);
+    stPeters.add(arch);
+  }
+}
+// Large window above main door
+stPeters.add(win(6, 4, 0.2, 0, 13, facZ + 0.3));
+const winArch = new THREE.Mesh(new THREE.TorusGeometry(3, 0.3, 8, 16, Math.PI), M.cream2);
+winArch.position.set(0, 15, facZ + 0.32);
+stPeters.add(winArch);
+// Papal balcony (the famous "Loggia of Blessings")
+stPeters.add(box(8, 0.5, 2, M.stoneD, 0, 12, facZ + 1.6));
+for(let i=-2;i<=2;i++){
+  stPeters.add(box(0.2, 1, 0.2, M.stoneL, i*1.5, 12.5, facZ + 2.5));
+}
+// Side towers (Maderno's bell towers — unfinished short stumps in reality but iconic)
+stPeters.add(box(8, 22, 8, M.cream, -21, 11, facZ - 0.5));
+stPeters.add(box(8, 22, 8, M.cream, 21, 11, facZ - 0.5));
+// Clock faces on side towers
+const clockL = new THREE.Mesh(new THREE.CircleGeometry(2, 24), M.gold2);
+clockL.position.set(-21, 17, facZ + 3.5);
+stPeters.add(clockL);
+stPeters.add(new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.12, 6, 18), M.stoneD).translateX(-21).translateY(17).translateZ(facZ + 3.55));
+const clockR = new THREE.Mesh(new THREE.CircleGeometry(2, 24), M.gold2);
+clockR.position.set(21, 17, facZ + 3.5);
+stPeters.add(clockR);
+stPeters.add(new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.12, 6, 18), M.stoneD).translateX(21).translateY(17).translateZ(facZ + 3.55));
+// clock hands
+stPeters.add(box(0.15, 1.6, 0.05, M.stoneD, -21, 17, facZ + 3.6));
+stPeters.add(box(1.2, 0.12, 0.05, M.stoneD, -21, 17, facZ + 3.6));
+stPeters.add(box(0.15, 1.6, 0.05, M.stoneD, 21, 17, facZ + 3.6));
+stPeters.add(box(1.2, 0.12, 0.05, M.stoneD, 21, 17, facZ + 3.6));
+
+// === MICHELANGELO'S DOME ===
+// Drum (high, circular, with paired columns around perimeter)
+stPeters.add(cyl(10, 10, 8, 32, M.cream, 0, 22, -5));
+// Drum windows
+for(let i=0;i<16;i++){
+  const a = i*Math.PI/8;
+  // window pair flanked by paired columns
+  const w = win(1.0, 3, 0.15, Math.cos(a)*10.01, 22, Math.sin(a)*10.01 - 5);
+  w.rotation.y = -a + Math.PI/2;
+  stPeters.add(w);
+  // paired columns
+  const colA = cyl(0.22, 0.24, 6.5, 8, M.cream2, Math.cos(a)*10.05 + Math.cos(a+Math.PI/2)*0.7, 22, Math.sin(a)*10.05 + Math.sin(a+Math.PI/2)*0.7 - 5);
+  stPeters.add(colA);
+  const colB = cyl(0.22, 0.24, 6.5, 8, M.cream2, Math.cos(a)*10.05 - Math.cos(a+Math.PI/2)*0.7, 22, Math.sin(a)*10.05 - Math.sin(a+Math.PI/2)*0.7 - 5);
+  stPeters.add(colB);
+}
+// Drum cornice
+stPeters.add(cyl(10.5, 10.5, 0.6, 32, M.stoneD, 0, 26.3, -5));
+// Dome — slightly pointed (Michelangelo's design)
+const peterDome = new THREE.Mesh(new THREE.SphereGeometry(10.5, 32, 18, 0, Math.PI*2, 0, Math.PI/2), M.cream2);
+peterDome.position.set(0, 26.5, -5); peterDome.scale.y = 1.18; peterDome.castShadow=true;
+stPeters.add(peterDome);
+// 16 ribs on dome (visible from outside)
+for(let i=0;i<16;i++){
+  const a = i*Math.PI/8;
+  const rib = new THREE.Mesh(new THREE.BoxGeometry(0.25, 11, 0.4), M.stoneL);
+  rib.position.set(Math.cos(a)*9.5, 30.5, Math.sin(a)*9.5 - 5);
+  rib.rotation.y = -a;
+  stPeters.add(rib);
+}
+// Lantern atop dome
+stPeters.add(cyl(2.2, 2.4, 0.6, 8, M.stoneL, 0, 38, -5));
+stPeters.add(cyl(1.6, 1.8, 3.5, 8, M.cream, 0, 40, -5));
+// Lantern columns
+for(let i=0;i<8;i++){
+  const a = i*Math.PI/4;
+  stPeters.add(cyl(0.2, 0.2, 3.5, 8, M.cream2, Math.cos(a)*1.5, 40, Math.sin(a)*1.5 - 5));
+}
+// Lantern cap
+stPeters.add(cone(1.5, 2, 8, M.stoneD, 0, 42.5, -5));
+// Cross atop
+stPeters.add(sph(0.5, 16, M.gold2, 0, 44.0, -5));
+stPeters.add(box(0.1, 2, 0.1, M.gold, 0, 45.5, -5));
+stPeters.add(box(1, 0.1, 0.1, M.gold, 0, 45.2, -5));
+
+// === BERNINI'S COLONNADE — two curved arms forming the piazza ===
+// Each arm is a quarter-ellipse of 4 rows of Tuscan columns
+function piazzaArm(centerX, centerZ, radX, radZ, startA, endA, side){
+  const arm = new THREE.Group();
+  const colCount = 18;
+  for(let row=0;row<4;row++){
+    const rOff = row*0.7;
+    for(let i=0;i<colCount;i++){
+      const a = startA + (endA - startA) * (i/(colCount-1));
+      const x = centerX + Math.cos(a)*(radX - rOff);
+      const z = centerZ + Math.sin(a)*(radZ - rOff);
+      // column base
+      arm.add(cyl(0.4, 0.42, 0.3, 10, M.stoneD, x, 0.65, z));
+      // column shaft (Tuscan = Doric without flutes)
+      arm.add(cyl(0.32, 0.36, 6.5, 12, M.cream, x, 4.05, z));
+      // capital
+      arm.add(cyl(0.5, 0.36, 0.35, 12, M.stoneD, x, 7.5, z));
+    }
+  }
+  // entablature on top
+  const segs = 32;
+  for(let i=0;i<segs;i++){
+    const a1 = startA + (endA - startA) * (i/segs);
+    const a2 = startA + (endA - startA) * ((i+1)/segs);
+    const x1 = centerX + Math.cos(a1)*radX, z1 = centerZ + Math.sin(a1)*radZ;
+    const x2 = centerX + Math.cos(a2)*radX, z2 = centerZ + Math.sin(a2)*radZ;
+    const mx = (x1+x2)/2, mz = (z1+z2)/2;
+    const len = Math.hypot(x2-x1, z2-z1);
+    const seg = box(len + 0.1, 1.4, 2.5, M.cream, mx, 8.5, mz);
+    seg.rotation.y = -Math.atan2(z2-z1, x2-x1);
+    arm.add(seg);
+    // statues atop entablature (every other segment)
+    if(i % 3 === 0){
+      arm.add(cyl(0.18, 0.25, 1.0, 8, M.cream2, mx, 9.7, mz));
+      arm.add(sph(0.15, 8, M.cream2, mx, 10.4, mz));
+    }
+  }
+  return arm;
+}
+// piazza is roughly centered in front of basilica
+const piazzaCenter = facZ + 50;
+stPeters.add(piazzaArm(0, piazzaCenter, 25, 25, Math.PI*0.55, Math.PI*1.45, 1));
+// The arms wrap around so we add a "reverse" arm on the other side
+// Actually Bernini's piazza is one continuous ellipse — we approximate with one big curved arm
+// add obelisk in center
+stPeters.add(box(1.2, 1.2, 1.2, M.stoneD, 0, 0.6, piazzaCenter));
+stPeters.add(cyl(0.65, 0.85, 14, 4, M.stoneL, 0, 7.7, piazzaCenter));
+stPeters.add(cone(0.55, 1, 4, M.gold, 0, 15.2, piazzaCenter));
+
+addHotspot(stPeters, new THREE.Vector3(0, 38, -5),'pet-dome','roma');
+addHotspot(stPeters, new THREE.Vector3(0, 15, facZ+3),'pet-facade','roma');
+addHotspot(stPeters, new THREE.Vector3(15, 7, facZ+30),'pet-colonnade','roma');
+addHotspot(stPeters, new THREE.Vector3(0, 7.7, piazzaCenter),'pet-obelisk','roma');
+
+stPeters.position.set(0, 0, 60);
+addBuilding(stPeters,'stpeters',"Basilica di San Pietro · St. Peter's Basilica",'High Renaissance · Baroque','roma');
+
+// === ROMA COLLIDERS === (z offsets by +280 from romaGroup.position)
+addCollider(-40, 270, 18, 0, 18, 'colosseum');     // Colosseum (z = -10 + 280)
+addCollider(35, 310, 13, 0, 24, 'pantheon');       // Pantheon (z = 30 + 280)
+addCollider(0, 340, 26, 0, 50, 'stpeters-main');   // St Peters main body (z = 60 + 280)
+addCollider(-21, 340, 5, 0, 24, 'stpeters-towerL');// Left bell tower
+addCollider(21, 340, 5, 0, 24, 'stpeters-towerR'); // Right bell tower
+
+// === ST PETER'S INTERIOR — fully decorated basilica ===
+const stPetersInterior = new THREE.Group();
+stPetersInterior.position.set(0, -50, 0);
+romaGroup.add(stPetersInterior);
+
+// === MARBLE FLOOR with elaborate Cosmati pattern ===
+stPetersInterior.add(box(38, 0.4, 90, M.stoneL, 0, 0, 0));
+// Long central runner pattern (gold + pink + green)
+for(let z=-42;z<=42;z+=6){
+  // Large pink octagon
+  stPetersInterior.add(box(7, 0.06, 7, M.pink, 0, 0.21, z));
+  // Inner green ring
+  const ring = new THREE.Mesh(new THREE.RingGeometry(2.5, 3, 8), M.green);
+  ring.rotation.x = -Math.PI/2; ring.position.set(0, 0.22, z);
+  stPetersInterior.add(ring);
+  // Center medallion
+  stPetersInterior.add(box(2, 0.07, 2, M.gold, 0, 0.23, z));
+  // Tiny inner dark inlay
+  stPetersInterior.add(box(0.8, 0.08, 0.8, M.green, 0, 0.24, z));
+}
+// Side patterns
+for(let z=-40;z<=40;z+=4){
+  stPetersInterior.add(box(2, 0.06, 2, M.green, -10, 0.21, z));
+  stPetersInterior.add(box(1, 0.07, 1, M.gold, -10, 0.22, z));
+  stPetersInterior.add(box(2, 0.06, 2, M.green, 10, 0.21, z));
+  stPetersInterior.add(box(1, 0.07, 1, M.gold, 10, 0.22, z));
+}
+// Cosmati-style border at edges
+for(let z=-44;z<=44;z+=2){
+  stPetersInterior.add(box(0.4, 0.07, 0.4, M.pink, -16.5, 0.22, z));
+  stPetersInterior.add(box(0.4, 0.07, 0.4, M.green, 16.5, 0.22, z));
+}
+
+// === WALLS (so you can't walk through) ===
+stPetersInterior.add(box(0.8, 32, 90, M.cream, -18, 16, 0));
+stPetersInterior.add(box(0.8, 32, 90, M.cream, 18, 16, 0));
+stPetersInterior.add(box(38, 32, 0.8, M.cream, 0, 16, 45));
+// Apse wall (curved at back)
+const peterApse = new THREE.Mesh(new THREE.CylinderGeometry(18, 18, 32, 20, 1, false, -Math.PI/2, Math.PI), M.cream);
+peterApse.position.set(0, 16, -45);
+peterApse.rotation.y = Math.PI;
+stPetersInterior.add(peterApse);
+
+// === MASSIVE FLUTED PILASTERS lining the nave ===
+for(let z=-38;z<=38;z+=8){
+  // Square pilaster
+  stPetersInterior.add(box(2.4, 26, 2.4, M.cream2, -16, 13, z));
+  stPetersInterior.add(box(2.4, 26, 2.4, M.cream2, 16, 13, z));
+  // Fluting detail (vertical stripes)
+  for(let f=0;f<3;f++){
+    stPetersInterior.add(box(0.06, 22, 0.2, M.stoneD, -14.8, 13, z-0.8+f*0.8));
+    stPetersInterior.add(box(0.06, 22, 0.2, M.stoneD, 14.8, 13, z-0.8+f*0.8));
+  }
+  // Gilded Corinthian capitals
+  stPetersInterior.add(box(2.8, 1.6, 2.8, M.gold2, -16, 24.3, z));
+  stPetersInterior.add(box(2.8, 1.6, 2.8, M.gold2, 16, 24.3, z));
+  // Capital decorative details (acanthus leaves suggested)
+  for(let leaf=0;leaf<4;leaf++){
+    const la = leaf * Math.PI/2;
+    stPetersInterior.add(sph(0.32, 8, M.gold, -16 + Math.cos(la)*1.3, 24.0, z + Math.sin(la)*1.3));
+    stPetersInterior.add(sph(0.32, 8, M.gold, 16 + Math.cos(la)*1.3, 24.0, z + Math.sin(la)*1.3));
+  }
+  // Entablature ring above capitals
+  stPetersInterior.add(box(3.4, 0.4, 3.4, M.gold, -16, 25.4, z));
+  stPetersInterior.add(box(3.4, 0.4, 3.4, M.gold, 16, 25.4, z));
+}
+
+// === MASSIVE BARREL VAULT with COFFERED CEILING ===
+for(let z=-40;z<=40;z+=4){
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(16, 0.35, 8, 18, Math.PI), M.cream);
+  arch.position.set(0, 26, z); arch.rotation.y = Math.PI/2;
+  stPetersInterior.add(arch);
+}
+// Coffered panels (gold + white pattern)
+for(let z=-38;z<=38;z+=4){
+  for(let i=-3;i<=3;i++){
+    if(Math.abs(i)>=3) continue;
+    const cofferMat = (i+Math.floor(z/4)) % 2 === 0
+      ? new THREE.MeshStandardMaterial({color:0xC8A040, emissive:0x8A6020, emissiveIntensity:0.25, roughness:.5})
+      : new THREE.MeshStandardMaterial({color:0xE8DEC5, emissive:0x8A6020, emissiveIntensity:0.1, roughness:.6});
+    const coffer = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 3.5), cofferMat);
+    coffer.position.set(i*4.5, 32, z); coffer.rotation.x = Math.PI/2;
+    stPetersInterior.add(coffer);
+    // tiny gold rosette in each coffer
+    stPetersInterior.add(sph(0.25, 8, M.gold, i*4.5, 31.8, z));
+  }
+}
+
+// === BERNINI'S BALDACCHINO (much more detailed) ===
+const baldacchino = new THREE.Group();
+// 4 SOLOMONIC (spiral) bronze columns
+for(let i=0;i<4;i++){
+  const cx = (i%2 === 0 ? -3.8 : 3.8);
+  const cz = (i<2 ? -3.8 : 3.8);
+  // ornate base (multi-tier)
+  baldacchino.add(box(1.4, 0.6, 1.4, M.stoneD, cx, 0.3, cz));
+  baldacchino.add(box(1.2, 1.5, 1.2, M.stoneL, cx, 1.35, cz));
+  baldacchino.add(box(1.0, 0.4, 1.0, M.gold, cx, 2.3, cz));
+  // spiral column segments
+  for(let s=0;s<14;s++){
+    const a = s*Math.PI*2/8;
+    const sy = 2.7 + s*0.95;
+    const offX = Math.cos(a)*0.25;
+    const offZ = Math.sin(a)*0.25;
+    baldacchino.add(cyl(0.32, 0.32, 0.95, 10, new THREE.MeshStandardMaterial({color:0x5A3818, metalness:.8, roughness:.35}),
+      cx + offX, sy, cz + offZ));
+  }
+  // capital (Corinthian on top of spiral)
+  baldacchino.add(box(1.4, 0.6, 1.4, M.gold2, cx, 16.5, cz));
+  baldacchino.add(box(1.6, 0.4, 1.6, M.gold, cx, 17.0, cz));
+}
+// Canopy top (ornate bronze structure)
+baldacchino.add(box(10, 0.7, 10, new THREE.MeshStandardMaterial({color:0x5A3818, metalness:.8, roughness:.35}), 0, 17.7, 0));
+baldacchino.add(box(10.5, 0.4, 10.5, M.gold2, 0, 18.2, 0));
+// Decorative pendants hanging from canopy corners
+for(let cx of [-4, 4]){
+  for(let cz of [-4, 4]){
+    baldacchino.add(cyl(0.15, 0.25, 1.2, 8, M.gold2, cx, 17.2, cz));
+    baldacchino.add(sph(0.3, 12, M.gold, cx, 16.5, cz));
+  }
+}
+// Volutes / scrolls on canopy (4 large gold scrolls curving upward)
+for(let i=0;i<4;i++){
+  const a = i*Math.PI/2 + Math.PI/4;
+  const vol = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.25, 6, 12, Math.PI/2), M.gold2);
+  vol.position.set(Math.cos(a)*3, 19, Math.sin(a)*3);
+  vol.rotation.x = Math.PI/2;
+  vol.rotation.z = a;
+  baldacchino.add(vol);
+}
+// Central globe + cross atop canopy
+baldacchino.add(sph(0.8, 16, M.gold, 0, 20.5, 0));
+baldacchino.add(box(0.2, 2.5, 0.2, M.gold, 0, 22.2, 0));
+baldacchino.add(box(1.4, 0.2, 0.2, M.gold, 0, 21.8, 0));
+// Decorative gold angels at base of cross
+for(let i=0;i<4;i++){
+  const a = i*Math.PI/2 + Math.PI/4;
+  baldacchino.add(sph(0.25, 12, M.gold2, Math.cos(a)*1.5, 20.3, Math.sin(a)*1.5));
+}
+// Altar table below baldacchino
+baldacchino.add(box(5, 1.3, 2.5, M.whiteB, 0, 1.65, 0));
+baldacchino.add(box(5.2, 0.2, 2.7, M.gold, 0, 2.4, 0));
+// Tabernacle on altar
+baldacchino.add(box(1.5, 1.2, 0.8, M.gold2, 0, 3.1, 0));
+baldacchino.add(cone(0.4, 0.5, 8, M.gold, 0, 3.95, 0));
+baldacchino.position.set(0, 0, -28);
+stPetersInterior.add(baldacchino);
+
+// === DOME INTERIOR (above baldacchino) ===
+stPetersInterior.add(cyl(13, 13, 0.6, 32, M.stoneD, 0, 32, -28));
+stPetersInterior.add(cyl(13.2, 13.2, 0.4, 32, M.gold, 0, 32.6, -28));
+// Inside of dome (coffered, with mosaics in gold)
+const innerStPeterDome = new THREE.Mesh(new THREE.SphereGeometry(12.5, 24, 16, 0, Math.PI*2, 0, Math.PI/2), M.cream2);
+innerStPeterDome.position.set(0, 33, -28); innerStPeterDome.rotation.x = Math.PI;
+stPetersInterior.add(innerStPeterDome);
+// Mosaic bands around dome interior (gold + dark blue figures)
+const mosaicGold = new THREE.MeshStandardMaterial({color:0xC8A040, emissive:0xA88030, emissiveIntensity:0.4, roughness:.4});
+const mosaicBlue = new THREE.MeshStandardMaterial({color:0x2A3B6A, emissive:0x1A2540, emissiveIntensity:0.2, roughness:.5});
+for(let band=0;band<5;band++){
+  const yLevel = 36 + band*2.5;
+  const radius = 11.5 - band*0.5;
+  for(let i=0;i<12;i++){
+    const a = i*Math.PI/6;
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(5, 2.3), band%2===0 ? mosaicGold : mosaicBlue);
+    panel.position.set(Math.cos(a)*radius, yLevel, Math.sin(a)*radius + (-28));
+    panel.lookAt(0, yLevel, -28);
+    stPetersInterior.add(panel);
+    // tiny gold figures
+    for(let f=0;f<3;f++){
+      stPetersInterior.add(sph(0.15, 6, M.gold2,
+        Math.cos(a)*radius - Math.sin(a)*(f-1)*1.2,
+        yLevel,
+        Math.sin(a)*radius + Math.cos(a)*(f-1)*1.2 + (-28)));
+    }
+  }
+}
+// Latin inscription band (gold letters on blue) suggested with strip
+for(let i=0;i<24;i++){
+  const a = i*Math.PI/12;
+  stPetersInterior.add(box(1.5, 0.5, 0.1, M.gold,
+    Math.cos(a)*12.6, 34, Math.sin(a)*12.6 + (-28)));
+}
+// Christ Pantocrator at apex
+stPetersInterior.add(sph(1.5, 16, M.gold2, 0, 50, -28));
+// Halo
+const peterHalo = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.25, 8, 24), M.gold);
+peterHalo.position.set(0, 50, -28); peterHalo.rotation.x = Math.PI/2;
+stPetersInterior.add(peterHalo);
+
+// === STATUES in NICHES along walls (the apostles + popes) ===
+const niches = [-32, -22, -12, -2, 8, 18, 28];
+for(const z of niches){
+  // Left wall niche
+  const nicheL = new THREE.Group();
+  nicheL.add(box(2.8, 8, 0.5, M.stoneD, 0, 0, 0));     // niche back
+  nicheL.add(box(0.3, 8, 1.0, M.stoneD, -1.5, 0, 0.4)); // left frame
+  nicheL.add(box(0.3, 8, 1.0, M.stoneD, 1.5, 0, 0.4));  // right frame
+  // Pediment over niche
+  const pedShape = new THREE.Shape();
+  pedShape.moveTo(-1.6, 0); pedShape.lineTo(1.6, 0); pedShape.lineTo(0, 1); pedShape.lineTo(-1.6, 0);
+  const pedGeom = new THREE.ExtrudeGeometry(pedShape, {depth:0.3, bevelEnabled:false});
+  const ped = new THREE.Mesh(pedGeom, M.stoneL);
+  ped.position.set(0, 4.1, 0.4); nicheL.add(ped);
+  // Plinth
+  nicheL.add(box(1.6, 1, 1.0, M.stoneL, 0, -3.5, 0.4));
+  // Statue (marble figure)
+  nicheL.add(cyl(0.35, 0.45, 4.5, 12, M.whiteB, 0, -0.7, 0.4));
+  // robe folds suggested
+  nicheL.add(box(0.7, 4.5, 0.15, M.cream2, 0, -0.7, 0.65));
+  // arms
+  nicheL.add(box(0.85, 0.3, 0.4, M.whiteB, 0, 0.3, 0.4));
+  // head
+  nicheL.add(sph(0.3, 14, M.whiteB, 0, 2.1, 0.4));
+  // gold halo
+  const sHalo = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.06, 6, 16), M.gold);
+  sHalo.position.set(0, 2.4, 0.3); sHalo.rotation.x = -0.3;
+  nicheL.add(sHalo);
+  nicheL.position.set(-17.5, 7, z);
+  stPetersInterior.add(nicheL);
+
+  // Right wall niche (mirror)
+  const nicheR = nicheL.clone();
+  nicheR.position.set(17.5, 7, z);
+  nicheR.rotation.y = Math.PI;
+  stPetersInterior.add(nicheR);
+}
+
+// === SIDE CHAPELS — MICHELANGELO'S PIETA in the first chapel ===
+// Pieta chapel (front-right)
+const pietaChapel = new THREE.Group();
+// Marble base
+pietaChapel.add(box(3, 1.5, 2, M.whiteB, 0, 0.75, 0));
+// Mary seated (larger figure)
+pietaChapel.add(cyl(0.6, 0.8, 2.5, 14, M.whiteB, 0, 2.75, 0));
+// Mary's robe
+pietaChapel.add(box(2, 2.5, 0.4, M.cream2, 0, 2.75, 0.5));
+pietaChapel.add(box(2.2, 0.5, 0.4, M.cream2, 0, 1.7, 0.5));
+// Mary's head + veil
+pietaChapel.add(sph(0.35, 14, M.whiteB, 0, 4.2, 0.1));
+pietaChapel.add(box(0.8, 0.6, 0.5, M.cream2, 0, 4.4, 0));
+// Christ's body laid across her lap
+pietaChapel.add(cyl(0.22, 0.22, 2.2, 12, M.whiteB, 0, 2.3, 0.8));
+pietaChapel.rotation.y = -0.3;
+pietaChapel.position.set(13, 0, 36);
+stPetersInterior.add(pietaChapel);
+// Iron grating around Pieta (suggested)
+for(let i=-2;i<=2;i++){
+  stPetersInterior.add(cyl(0.04, 0.04, 2.5, 6, M.ink, 13 + i*0.5, 1.25, 38));
+}
+
+// === BRONZE STATUE OF ST. PETER (with traditional worn foot) ===
+const stPeterStatue = new THREE.Group();
+const peterMat = new THREE.MeshStandardMaterial({color:0x5A4520, metalness:.7, roughness:.5});
+// Throne / chair
+stPeterStatue.add(box(2, 3, 1.5, M.stoneD, 0, 1.5, 0));
+stPeterStatue.add(box(2.2, 0.4, 1.7, M.gold, 0, 3.0, 0));
+// Seated figure
+stPeterStatue.add(cyl(0.45, 0.55, 2, 14, peterMat, 0, 4.0, 0.3));
+// Lap robe
+stPeterStatue.add(box(1.4, 1, 0.4, peterMat, 0, 3.5, 0.7));
+// Right hand holding keys (the keys of heaven)
+stPeterStatue.add(box(0.15, 0.3, 0.15, M.gold2, 0.6, 4.2, 0.8));
+stPeterStatue.add(box(0.15, 0.3, 0.15, M.gold2, 0.7, 4.0, 0.85));
+// Left foot extended (traditionally kissed by pilgrims, worn smooth)
+stPeterStatue.add(box(0.4, 0.3, 0.7, new THREE.MeshStandardMaterial({color:0x7A5530, metalness:.5, roughness:.2}), -0.3, 0.5, 0.6));
+// Head + halo
+stPeterStatue.add(sph(0.3, 14, peterMat, 0, 5.3, 0.3));
+const peterStatueHalo = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.07, 6, 16), M.gold);
+peterStatueHalo.position.set(0, 5.5, 0.2); peterStatueHalo.rotation.x = -0.3;
+stPeterStatue.add(peterStatueHalo);
+stPeterStatue.position.set(-13, 0, -10);
+stPetersInterior.add(stPeterStatue);
+
+// === SIDE ALTARS with paintings ===
+const altarLocs = [{z:-32, side:1}, {z:-22, side:1}, {z:-12, side:1}, {z:8, side:1}, {z:18, side:1}, {z:28, side:1},
+                   {z:-32, side:-1}, {z:-22, side:-1}, {z:-2, side:-1}, {z:18, side:-1}, {z:28, side:-1}];
+// We'll skip St Peter's statue and Pieta locations
+for(const {z, side} of altarLocs){
+  // Skip Pieta location (right side z=36) and St Peter (left side z=-10) which we already placed
+  if(side === 1 && z === 36) continue;
+  if(side === -1 && z === -10) continue;
+  // Altar base
+  stPetersInterior.add(box(3.5, 1.5, 1.5, M.whiteB, side*15, 0.75, z));
+  stPetersInterior.add(box(3.7, 0.2, 1.7, M.gold, side*15, 1.6, z));
+  // Painting on wall above altar (large religious panel)
+  const paintColor = z % 4 === 0
+    ? new THREE.MeshStandardMaterial({color:0x6A3520, emissive:0x4A2810, emissiveIntensity:0.2, roughness:.7})
+    : new THREE.MeshStandardMaterial({color:0x8A4540, emissive:0x6A2820, emissiveIntensity:0.2, roughness:.7});
+  const paint = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 4), paintColor);
+  paint.position.set(side*17.5, 5, z); paint.rotation.y = side > 0 ? -Math.PI/2 : Math.PI/2;
+  stPetersInterior.add(paint);
+  // Gold frame around painting
+  stPetersInterior.add(box(0.1, 4.3, 2.7, M.gold, side*17.45, 5, z));
+  // Figures in painting suggested
+  stPetersInterior.add(sph(0.2, 8, M.gold2, side*17.4, 5, z));
+  stPetersInterior.add(sph(0.15, 8, M.whiteB, side*17.4, 6, z-0.5));
+  stPetersInterior.add(sph(0.15, 8, M.whiteB, side*17.4, 6, z+0.5));
+  // Candlesticks on altar
+  stPetersInterior.add(cyl(0.08, 0.1, 1.5, 6, M.gold2, side*15 - 1, 2.35, z));
+  stPetersInterior.add(cyl(0.08, 0.1, 1.5, 6, M.gold2, side*15 + 1, 2.35, z));
+  // Crucifix on altar
+  stPetersInterior.add(box(0.06, 1.2, 0.06, M.gold, side*15, 2.4, z));
+  stPetersInterior.add(box(0.5, 0.06, 0.06, M.gold, side*15, 2.65, z));
+}
+
+// === GOLDEN CHERUBS along the entablature ===
+for(let z=-36;z<=36;z+=12){
+  for(let side of [-1, 1]){
+    // Cherub body
+    stPetersInterior.add(sph(0.4, 12, M.gold2, side*15.5, 26, z));
+    // Head
+    stPetersInterior.add(sph(0.3, 12, M.whiteB, side*15.5, 26.6, z));
+    // Wings
+    const wingL = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1), M.gold);
+    wingL.position.set(side*15.5 - 0.4, 26.3, z); wingL.rotation.y = 0.5;
+    stPetersInterior.add(wingL);
+    const wingR = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1), M.gold);
+    wingR.position.set(side*15.5 + 0.4, 26.3, z); wingR.rotation.y = -0.5;
+    stPetersInterior.add(wingR);
+  }
+}
+
+// === CONFESSIONALS along back ===
+for(let side of [-1, 1]){
+  const cb = new THREE.Group();
+  cb.add(box(3, 4, 1.8, M.woodD, 0, 2, 0));
+  cb.add(box(3.3, 0.4, 2, M.wood, 0, 4.2, 0));
+  // Doors
+  cb.add(box(1, 3.5, 0.05, M.ink, 0, 1.9, 0.91));
+  // Side lattices
+  cb.add(box(0.8, 1, 0.05, M.gold2, -1.05, 2.4, 0.91));
+  cb.add(box(0.8, 1, 0.05, M.gold2, 1.05, 2.4, 0.91));
+  // Cross
+  cb.add(box(0.1, 0.8, 0.1, M.gold, 0, 4.7, 0));
+  cb.add(box(0.5, 0.1, 0.1, M.gold, 0, 4.5, 0));
+  cb.position.set(side * 12, 0, 40);
+  stPetersInterior.add(cb);
+}
+
+// === HANGING GOLDEN OIL LAMPS ===
+for(let z=-30;z<=30;z+=10){
+  stPetersInterior.add(cyl(0.025, 0.025, 8, 4, M.gold, 0, 22, z));
+  stPetersInterior.add(sph(0.5, 12, M.gold2, 0, 18, z));
+  stPetersInterior.add(sph(0.12, 8, new THREE.MeshStandardMaterial({color:0xFFD060, emissive:0xFFAA20, emissiveIntensity:2.5}), 0, 17.8, z));
+}
+
+// === LIGHTING ===
+const peterInteriorLight = new THREE.PointLight(0xFFE0B0, 3.0, 130, 1.5);
+peterInteriorLight.position.set(0, 45, -28);
+stPetersInterior.add(peterInteriorLight);
+const peterAmbient = new THREE.PointLight(0xFFDA90, 1.2, 100, 1.5);
+peterAmbient.position.set(0, 18, 25);
+stPetersInterior.add(peterAmbient);
+const peterAmbient2 = new THREE.PointLight(0xFFE8A8, 0.8, 60, 1.5);
+peterAmbient2.position.set(-12, 12, 0);
+stPetersInterior.add(peterAmbient2);
+const peterAmbient3 = new THREE.PointLight(0xFFE8A8, 0.8, 60, 1.5);
+peterAmbient3.position.set(12, 12, 0);
+stPetersInterior.add(peterAmbient3);
+
+// Entry marker on surface
+const stPetersEntry = new THREE.Group();
+stPetersEntry.userData.buildingId = 'stpeters-interior';
+const peterEntryMarker = new THREE.Mesh(new THREE.CircleGeometry(2, 24), new THREE.MeshStandardMaterial({color:0xA88829, emissive:0x9C7E22, emissiveIntensity:0.3}));
+peterEntryMarker.rotation.x = -Math.PI/2;
+peterEntryMarker.position.set(0, 0.1, facZ + 8);
+stPetersEntry.add(peterEntryMarker);
+stPetersEntry.position.copy(stPeters.position);
+romaGroup.add(stPetersEntry);
+buildings.push({group:stPetersEntry, id:'stpeters-interior', label:"Enter St. Peter's", style:'basilica interior', city:'roma'});
+
+// Some background Roman houses
+[[60,55],[70,40],[-60,55],[-70,40],[-65,-50],[55,-55]].forEach(([x,z])=>{
+  romaGroup.add(house(x,z,3+Math.random()*1.5,3+Math.random()*1.5,3+Math.random()*1.5,
+    Math.random()<.5?M.cream:M.rust, M.terra, Math.random()*Math.PI*2));
+});
+
 
 // ============================================================
 // FIRST-PERSON POINTER LOCK
@@ -1647,10 +2933,29 @@ document.addEventListener('mousedown', e=>{
     if(bh.length){
       let o = bh[0].object;
       while(o && !o.userData.buildingId) o = o.parent;
-      if(o){ openBuildModal(o.userData.buildingId); }
+      if(o){
+        if(o.userData.buildingId === 'duomo-interior'){ enterInterior('duomo'); return; }
+        if(o.userData.buildingId === 'stpeters-interior'){ enterInterior('stpeters'); return; }
+        openBuildModal(o.userData.buildingId);
+      }
     }
   }
 });
+
+function enterInterior(which){
+  if(pointerLocked) document.exitPointerLock();
+  flyMode = false;
+  let targetPos;
+  if(which === 'duomo'){
+    targetPos = new THREE.Vector3(0, -50 + EYE_HEIGHT, 25);
+  } else {
+    // St Peter's interior is offset by romaGroup position (z=+280)
+    targetPos = new THREE.Vector3(0, -50 + EYE_HEIGHT, 315);
+  }
+  camera.position.copy(targetPos);
+  velocity.set(0,0,0);
+  yaw = Math.PI; pitch = 0;
+}
 
 renderer.domElement.addEventListener('wheel',e=>{
   e.preventDefault();
@@ -1836,190 +3141,317 @@ const DETAILS = {
   'med-rhythm':{name:'Bifore Windows',roman:'finestre bifore',eyebrow:'regular rhythm',
     lede:"Identical paired arched windows march across each upper floor — measured, repetitive, classical.",
     points:["The bifore (paired-arch) window is regularized into Renaissance order.","Cosimo de' Medici originally commissioned Brunelleschi for this palace; he rejected the design as too grand."]},
+
+  // ============ ROMA annotations ============
+  'col-arches':{name:'Arcuated Travertine Wall',roman:'opus arcuatum',eyebrow:'80 arches per tier',
+    lede:"Each of the lower three tiers consists of 80 arched openings — the largest systematic application of the round arch in ancient architecture.",
+    points:["The 80 arches were numbered; the corresponding seat numbers controlled entry to specific sections.","The system permitted the entire 50,000-person audience to enter and exit in 15 minutes.","Travertine blocks were originally clamped with 300 tons of iron — much of it pillaged in the Middle Ages, leaving visible gouges in the stone."]},
+  'col-orders':{name:'The Three Orders',roman:'tre ordini',eyebrow:'Doric · Ionic · Corinthian',
+    lede:"The four tiers of the outer wall stack the three Greek architectural orders — the canonical hierarchy that becomes the Renaissance vocabulary.",
+    points:["<b>Ground tier:</b> Doric (heaviest, simplest).","<b>Middle tier:</b> Ionic (volute capitals).","<b>Upper tier:</b> Corinthian (acanthus leaves).","<b>Attic:</b> Corinthian pilasters with windows.","Brunelleschi and Alberti studied this stacking firsthand in Rome before bringing the vocabulary to Florence."]},
+  'col-arena':{name:'The Arena Floor',roman:'arena',eyebrow:'beneath: the hypogeum',
+    lede:"The wooden floor (lost) was covered in sand (<em>arena</em>, hence the modern word). Below it lay the <em>hypogeum</em> — two levels of tunnels housing gladiators, beasts, and stage machinery.",
+    points:["The arena measured 83 m by 48 m.","32 trap doors and elevators in the hypogeum lifted animals and scenery into the arena.","Could be flooded for naval battles (<em>naumachiae</em>) in its early years."]},
+  'pan-dome':{name:'The Great Dome',roman:'cupola',eyebrow:'unreinforced concrete · 118—128 AD',
+    lede:"43.3 m diameter — the world's largest dome for 1,300 years, until Brunelleschi's Florence cathedral.",
+    points:["Remains the largest <em>unreinforced</em> concrete dome ever built.","Aggregate progressively lightens with height: travertine at the base, tufa middle, pumice at the top.","Five rings of <em>coffers</em> (28 per ring) lighten the dome while creating visual rhythm.","The interior is a perfect sphere — height equals diameter."]},
+  'pan-oculus':{name:'The Oculus',roman:'oculo',eyebrow:'the eye of the gods',
+    lede:"The 9-meter circular opening at the dome's apex — the only source of natural light, open to the sky.",
+    points:["Rain falls through the oculus; the marble floor below contains drainage holes.","On the equinox at noon, a perfect circle of sunlight falls onto the floor opposite the entrance.","Religious interpretation: the oculus represents the connection between the human and divine — the heavens are literally open above the gods of the temple."]},
+  'pan-portico':{name:'Granite Portico',roman:'portico',eyebrow:'16 monolithic columns',
+    lede:"The portico's 16 columns are each a single piece of Egyptian granite, transported from Mons Claudianus quarry over 1,500 km away.",
+    points:["Each column: 11.8 m tall, 1.5 m diameter, approximately 60 tons.","Quarried in Egypt, floated down the Nile, shipped across the Mediterranean, then dragged overland from Ostia.","Three columns were lost and replaced in the 17th century — the originals had probably been removed for reuse."]},
+  'pet-dome':{name:"Michelangelo's Dome",roman:'la cupola',eyebrow:'1547—1590',
+    lede:"Michelangelo designed the dome in his last years; it was completed by Della Porta and Fontana after his death. 136.6 m to the top of the cross — the tallest dome in the world.",
+    points:["Diameter: 42.5 m — deliberately less than the Pantheon (43.3 m) and Florence Duomo (45.5 m), out of respect.",
+      "Double-shell construction modeled directly on Brunelleschi's Florence dome.",
+      "16 ribs (Florence has 8) — slightly pointed profile, again echoing Florence.",
+      "Michelangelo: \"I will make her sister, larger, yes, but not more beautiful\" — referring to Florence's Duomo."]},
+  'pet-facade':{name:"Maderno's Facade",roman:'la facciata',eyebrow:'Carlo Maderno · 1607—1614',
+    lede:"114.7 m wide, 48 m tall — a colossal facade with 8 giant Corinthian columns and 13 statues atop the attic.",
+    points:["The statue of Christ stands at center; flanked by 11 of the 12 apostles (Peter is absent — he is honored inside).","The 'Loggia of Blessings' — the central balcony — is where a new Pope is announced and gives his first blessing.","Maderno's extension of the basilica from a Greek cross (Bramante/Michelangelo) to a Latin cross was controversial and arguably weakens the visual impact of Michelangelo's dome from the front."]},
+  'pet-colonnade':{name:"Bernini's Colonnade",roman:'il colonnato',eyebrow:'Gian Lorenzo Bernini · 1656—1667',
+    lede:"284 columns, 88 pilasters, 140 saints. Bernini described the embracing arms as 'the maternal arms of the Church'.",
+    points:["The piazza is an oval — 196 m wide.","The Tuscan order (a Roman simplification of Doric) is used throughout.","At two focal points of the ellipse, the four-deep colonnade appears as a single row — a deliberate optical trick by Bernini.","The 140 saints atop the entablature are each 3.2 m tall, and were carved by Bernini's students."]},
+  'pet-obelisk':{name:'The Vatican Obelisk',roman:"l'obelisco",eyebrow:"Egyptian · 13th century BC",
+    lede:"The 25.5 m red granite obelisk at the piazza's center was brought from Heliopolis by Emperor Caligula in 37 AD.",
+    points:["One of only eight ancient Egyptian obelisks in Rome.","Moved to its current location in 1586 by Domenico Fontana — a feat requiring 900 men, 140 horses, and 44 winches.","The relocation took four months and was a famous engineering accomplishment of the Renaissance.","Topped by a bronze cross containing what tradition claims is a fragment of the True Cross."]},
 };
 
 const BUILD_INFO = {
-  duomo:{name:"Cattedrale di Santa Maria del Fiore",roman:"il Duomo",eyebrow:"the heart of Florence",
-    architect:"Arnolfo di Cambio · Brunelleschi (dome)",style:"Italian Gothic body · Renaissance dome",year:"1296—1436 (lantern 1471)",
-    abstract:"Florence's cathedral occupies a singular position in the history of architecture: its Gothic body was begun in 1296 by Arnolfo di Cambio, but its dome — completed by Filippo Brunelleschi in 1436 — is taken as the inaugural monument of Renaissance architecture. A single building spanning two distinct architectural epochs.",
+  duomo:{name:"Cattedrale di Santa Maria del Fiore",roman:"il Duomo",eyebrow:"Florence's main cathedral",
+    architect:"Arnolfo di Cambio · Brunelleschi (dome)",style:"Gothic body, Renaissance dome",year:"1296—1436 (lantern done 1471)",
+    abstract:"This is probably the most famous cathedral in the world that isn't in Rome. What makes it really cool is that it's basically two buildings in one — the main body is medieval Gothic (started 1296), but the giant dome on top is the first Renaissance dome ever built (finished 1436). So you're looking at the moment architecture changed eras, literally in one building.",
     sections:[
-      {title:"Construction history",roman:"Storia costruttiva",items:[
-        "Begun 1296 by Arnolfo di Cambio in the Gothic style.",
-        "Constructed across multiple generations — Giotto, Andrea Pisano, Talenti each contributed.",
-        "The vast 45.5 m octagonal crossing was designed assuming future builders would resolve its roofing — they didn't, for 120 years.",
-        "Brunelleschi won the commission for the cupola in 1418 and completed it in 1436."]},
-      {title:"Brunelleschi's structural innovations",roman:"Innovazioni strutturali",items:[
-        "<b>Double-shell construction:</b> inner load-bearing shell + outer protective shell, with passage between.",
-        "<b>Herringbone brickwork</b> (<em>spinapesce</em>): each course locks the previous in place, permitting construction without continuous wooden centring.",
-        "<b>Tension chains:</b> four wooden chains and one of iron, hidden within the shell, resist outward thrust.",
-        "Brunelleschi designed specialised cranes, hoists, and gear systems for the project."]},
-      {title:"By the numbers",roman:"Misure",items:[
-        "Interior dome diameter: 45.5 m. Exterior: 54.8 m.",
-        "Height to the top of the cross: 114.5 m.",
-        "Over four million bricks employed.",
-        "Sixteen years for the cupola; twenty-five more for the lantern (completed 1471).",
-        "Largest masonry dome in the world."]},
+      {title:"How it got built",roman:"La storia",items:[
+        "Construction started way back in 1296. The city wanted a cathedral bigger than the ones in rival cities like Pisa and Siena.",
+        "It took multiple generations of architects to build — Arnolfo di Cambio started it, then Giotto and Talenti continued, each one tweaking the design.",
+        "Here's the wild part: they designed this massive 45-meter octagonal opening at the top, then realized they had no idea how to actually put a roof on it. So they just... left it open. For 120 years.",
+        "Finally in 1418 the wool merchants' guild held a competition to figure out how to roof it. Brunelleschi won. He worked on the dome from 1420 to 1436."]},
+      {title:"How Brunelleschi pulled it off",roman:"L'ingegno",items:[
+        "<b>Double shell:</b> there's actually two domes — an inner load-bearing one and an outer protective one, with stairs between them.",
+        "<b>Herringbone brick pattern:</b> this is the genius bit. He laid the bricks in a zigzag pattern so each row locked the previous one in place. That way he didn't need wooden scaffolding to hold it up while it cured. Nobody had ever done this before.",
+        "<b>Tension chains:</b> he hid 4 wooden chains and 1 iron chain inside the walls, wrapped around the dome's base. They keep it from spreading outward under its own weight.",
+        "He also invented entirely new cranes and hoists just to get materials up there. Some of his machines were so weird people thought he was a sorcerer."]},
+      {title:"The numbers",roman:"Misure",items:[
+        "45.5 m wide on the inside, 54.8 m on the outside.",
+        "114.5 m tall to the top of the cross.",
+        "Took 4 million bricks.",
+        "Still the biggest masonry dome ever built. Nobody has topped it in 600 years.",
+        "463 steps to the top if you want to climb it (and you can)."]},
     ],
-    pullquote:{text:"I, Filippo Brunelleschi, who think to undertake so great a thing as this cupola, declare that I have neither the spirit nor the means…",attr:"— Brunelleschi (deflecting in the 1418 competition; from Manetti's Vita)"},
-    speakerNote:"This is the set-piece monument of the survey. The cathedral's value lies in its dual identity: a single building whose body is Gothic and whose crown is Renaissance. The herringbone detail is the most memorable technical point.",
-    references:["Saalman, H. — <em>Filippo Brunelleschi: The Cupola of Santa Maria del Fiore</em>. Zwemmer, 1980.","King, R. — <em>Brunelleschi's Dome</em>. Walker & Co., 2000.","Manetti, A. — <em>Vita di Filippo Brunelleschi</em> (c. 1480)."]},
-  campanile:{name:"Campanile di Giotto",roman:"il Campanile",eyebrow:"the bell tower",
-    architect:"Giotto · Andrea Pisano · Francesco Talenti",style:"Tuscan Gothic",year:"1334—1359",
-    abstract:"The slender campanile companion to the cathedral, designed by Giotto in his final years and completed by two subsequent masters.",
+    pullquote:{text:"I, Filippo Brunelleschi, who think to undertake so great a thing as this cupola, declare that I have neither the spirit nor the means…",attr:"— Brunelleschi being weirdly humble in the 1418 competition (from Manetti's biography)"},
+    speakerNote:"If you're picking ONE building to talk about, this is the one. The dual-style thing (Gothic body + Renaissance dome) is a presentation goldmine. The herringbone brickwork story is the part people actually remember — definitely include that.",
+    references:["Saalman, H. — <em>Filippo Brunelleschi: The Cupola of Santa Maria del Fiore</em>. Zwemmer, 1980.","King, R. — <em>Brunelleschi's Dome</em>. Walker &amp; Co., 2000.","Manetti, A. — <em>Vita di Filippo Brunelleschi</em> (c. 1480)."]},
+
+  campanile:{name:"Campanile di Giotto",roman:"il Campanile",eyebrow:"the bell tower next to the cathedral",architect:"Giotto · Andrea Pisano · Francesco Talenti",style:"Tuscan Gothic",year:"1334—1359",
+    abstract:"This is the tall skinny tower right next to the cathedral. Giotto designed it — yeah, that Giotto, the famous painter — in his last years. He died before it was finished, so two more architects (Pisano and Talenti) completed it. It uses the same colored marble as the cathedral, so they kind of look like a matched set.",
     sections:[
-      {title:"A painter as architect",roman:"Il pittore architetto",items:[
-        "Designed by Giotto from 1334; he died three years into construction.",
-        "Continued by Andrea Pisano and completed by Francesco Talenti.",
-        "Giotto's original design called for a pointed spire; the flat crenellated terminus is Talenti's revision."]},
-      {title:"Elements",roman:"Elementi",items:[
-        "84.7 m in total height; 414 steps to the summit.",
-        "Marble facing in white Carrara, green Prato, pink Maremma — identical palette to the cathedral.",
-        "Decorated with 56 marble relief panels and 16 statues, including works by Donatello."]},
+      {title:"A painter doing architecture",roman:"Il pittore architetto",items:[
+        "Giotto was 67 when he started designing this in 1334. He died in 1337 — only three years in.",
+        "Andrea Pisano took over and made some changes (Giotto's original drawings still exist and you can see what was modified).",
+        "Talenti finished it in 1359, but he ditched Giotto's plan for a tall pointed spire. The flat crenellated top you see today is Talenti's call."]},
+      {title:"The basics",roman:"Numeri",items:[
+        "84.7 m tall. 414 steps to the top.",
+        "Same marble palette as the cathedral: white from Carrara, green from Prato, pink from the Maremma region.",
+        "The lower walls have 56 carved marble panels — some by Donatello, who at the time was basically the rockstar of Florentine sculpture."]},
     ],
-    speakerNote:"Use the campanile to illustrate the medieval workshop tradition: three generations of master architects, each adjusting the design.",
+    speakerNote:"Use this one to show how medieval projects worked — three different architects, no single 'author', everyone adjusting the design as they went. The opposite of how the Renaissance liked to do things.",
     references:["Trachtenberg, M. — <em>The Campanile of Florence Cathedral</em>. NYU Press, 1971."]},
-  baptistery:{name:"Battistero di San Giovanni",roman:"il Battistero",eyebrow:"the oldest monument",
-    architect:"unknown",style:"Florentine Romanesque",year:"c. 1059—1128",
-    abstract:"The Baptistery is the oldest standing building in central Florence — a Romanesque octagon whose strict geometric form was studied by Renaissance architects as the local antique inheritance.",
+
+  baptistery:{name:"Battistero di San Giovanni",roman:"il Battistero",eyebrow:"the oldest building in central Florence",architect:"unknown",style:"Florentine Romanesque",year:"around 1059—1128",
+    abstract:"This little octagonal building is actually older than the cathedral. It's where Dante was baptized. Renaissance Florentines thought it was a converted ancient Roman temple (it wasn't, but they really believed this), so they treated it as their local example of 'classical' architecture and copied bits of it constantly.",
     sections:[
-      {title:"Architectural form",roman:"Forma",items:[
-        "Octagonal plan in white Carrara and green Prato serpentine.",
-        "The octagonal figure was understood as transitional between the square (terrestrial) and the circle (celestial).",
-        "Many Renaissance Florentines believed the structure to be a converted Roman temple.",
-        "Pyramidal roof of eight segments, terminating in a small lantern."]},
-      {title:"Three sets of bronze doors",roman:"Tre porte bronzee",items:[
-        "<b>South doors:</b> Andrea Pisano, 1330s — Gothic, depicting the Life of St. John the Baptist.",
-        "<b>North doors:</b> Lorenzo Ghiberti, 1403—1424 — prize of the 1401 competition.",
-        "<b>East doors</b> (\"Gates of Paradise\"): Ghiberti, 1425—1452 — early applications of linear perspective in bronze relief."]},
+      {title:"The shape and the math",roman:"La forma",items:[
+        "Eight-sided plan. To medieval Christians, 8 was a symbolic number — the 'eighth day,' the day of resurrection.",
+        "Geometrically, the octagon was seen as the middle step between the square (earth) and the circle (heaven).",
+        "Faced in white Carrara marble and green serpentine from Prato — super clean geometric panels. Brunelleschi grew up looking at this and absolutely copied its proportions later.",
+        "Topped with a pyramidal roof made of 8 triangular segments and a little lantern on top."]},
+      {title:"The bronze doors (these are kind of a big deal)",roman:"Le porte",items:[
+        "<b>South doors</b> (1330s) — Andrea Pisano. Gothic style, scenes from the life of John the Baptist.",
+        "<b>North doors</b> (1403—1424) — Lorenzo Ghiberti. He won a famous competition in 1401 to get this commission. The runner-up was Brunelleschi, who got so frustrated he gave up sculpture and switched to architecture. Without that loss, the whole dome story never happens.",
+        "<b>East doors</b> (1425—1452) — Ghiberti again, this time with 10 gilded Old Testament scenes. Michelangelo saw them and said they were 'worthy to be the Gates of Paradise.' The name stuck."]},
     ],
-    speakerNote:"The Baptistery is the building that began Brunelleschi's career — by way of his loss in the 1401 doors competition.",
-    references:["Krautheimer, R. — <em>Lorenzo Ghiberti</em>. Princeton, 1956."]},
-  palazzo:{name:"Palazzo Vecchio",roman:"il Palazzo della Signoria",eyebrow:"seat of the republic",
-    architect:"Arnolfo di Cambio",style:"Medieval Tuscan Gothic",year:"1299—1314",
-    abstract:"The fortified communal palace of the Florentine Republic. Its program — a defensible civic seat dominated by a 94 m tower — established the visual vocabulary of communal government across northern Italy.",
+    speakerNote:"The 1401 competition story is gold for a presentation. Brunelleschi LOSING is what made him Brunelleschi. He literally walked out, went to Rome with Donatello, studied ruins for years, and came back ready to invent Renaissance architecture.",
+    references:["Krautheimer, R. — <em>Lorenzo Ghiberti</em>. Princeton, 1956.","Paatz, W. — <em>Die Kirchen von Florenz</em>, vol. II. Klostermann, 1941."]},
+
+  palazzo:{name:"Palazzo Vecchio",roman:"il Palazzo della Signoria",eyebrow:"the city government building",architect:"Arnolfo di Cambio",style:"Medieval Gothic / fortified",year:"1299—1314",
+    abstract:"Basically the town hall of Florence — but also a fortress, because medieval Italian politics was that intense. Florence was a republic and they wanted their government building to look strong and collective, not like some king's palace. So they built a stone fortress with a 94-meter tower that you can see from anywhere in the city.",
     sections:[
-      {title:"A fortified town hall",roman:"Una rocca civica",items:[
-        "Designed by Arnolfo di Cambio, also the architect of the cathedral.",
-        "Constructed on the ruins of houses belonging to the Uberti family, a Ghibelline faction defeated in 1267.",
-        "The Torre di Arnolfo (94 m) stands off-centre — it rises on the foundations of an earlier 13th-century tower."]},
-      {title:"Architectural features",roman:"Caratteri",items:[
-        "<b>Rusticated stone facade</b> — proto-Renaissance revival of Roman wall texture.",
-        "<b>Two-tiered crenellations</b> with corbel-projection — mark the building as <em>Guelph</em>.",
-        "<b>Trifoliate arched windows</b> in three regular rows."]},
+      {title:"Why it looks like a fortress",roman:"La rocca",items:[
+        "Same architect who started the cathedral (Arnolfo di Cambio).",
+        "Built on the ruins of houses owned by the Uberti family, who were on the losing side of a 1267 political fight and got their property destroyed. The new building is partly a victor's monument.",
+        "The Torre di Arnolfo (94 m) is deliberately off-center — that's because it sits on the foundations of an even older tower that used to belong to a different defeated family. Reusing your enemy's foundations as your tower base = pretty bold."]},
+      {title:"Architectural details to point out",roman:"Dettagli",items:[
+        "<b>Rusticated stone walls</b> — those big rough-cut blocks. It's an old Roman technique they brought back. Looks tough, throws off rainwater, makes a political statement all at once.",
+        "<b>Two-tier crenellations</b> (the little square teeth at the top) — these mark Florence as a <em>Guelph</em> city, meaning pro-Pope. Rival cities that were pro-Emperor (Ghibelline) used pointy 'swallowtail' crenellations instead. The shape of the roof was literally a political party logo.",
+        "<b>Three rows of arched windows</b> — divided into three lights each (called trifora windows)."]},
     ],
-    speakerNote:"The Palazzo Vecchio anchors the political reading of the survey. Florence was a republic — its government had to look like collective civic strength, a fortress rather than a king's residence.",
+    speakerNote:"This is where the political angle comes in. Florence was a republic, and the building shows it — defensive, collective, no royal vibes. Contrast this with Palazzo Pitti later (private family palace pretending to be a fortress for show).",
     references:["Rubinstein, N. — <em>The Palazzo Vecchio 1298—1532</em>. Oxford, 1995."]},
-  loggia:{name:"Loggia dei Lanzi",roman:"Loggia della Signoria",eyebrow:"open-air platform",
-    architect:"Benci di Cione · Talenti",style:"Late Gothic transitional",year:"1376—1382",
-    abstract:"Built four decades before Brunelleschi's Ospedale, the Loggia employs round Roman arches at monumental scale — evidence the classical revival was already underway in Florence.",
+
+  loggia:{name:"Loggia dei Lanzi",roman:"Loggia della Signoria",eyebrow:"open-air sculpture porch",architect:"Benci di Cione · Simone Talenti",style:"Late Gothic, with Renaissance hints",year:"1376—1382",
+    abstract:"This is the open-air arched structure right next to Palazzo Vecchio. What's interesting: it was built in the 1370s but uses big round Roman arches, NOT the pointed Gothic arches everyone else was using at the time. So Florence was already starting to mess with classical Roman style about 40 years before Brunelleschi 'officially' kicked off the Renaissance.",
     sections:[
-      {title:"Architectural significance",roman:"Significato",items:[
-        "Three large round arches — constructed when most of Europe persisted with Gothic.",
-        "Originally an open assembly platform for republican ceremonies.",
-        "Repurposed as outdoor sculpture gallery from the late 16th century — houses Cellini's <em>Perseus</em>, Giambologna's <em>Rape of the Sabine Women</em>."]},
+      {title:"Why it matters",roman:"Importanza",items:[
+        "Three huge round arches — these were unusual for 1376. Most European architecture was still going full Gothic with pointed arches.",
+        "Originally a covered platform for public ceremonies and government announcements.",
+        "In the late 1500s the Medici started using it as an outdoor sculpture museum. It still works that way today. You can see Cellini's bronze <em>Perseus holding Medusa's head</em> (1545) and Giambologna's <em>Rape of the Sabine Women</em> (1583) under the arches."]},
     ],
-    speakerNote:"The Loggia demonstrates Brunelleschi didn't invent the round arch revival — he completed a turn Florence had already begun.",
-    references:["Trachtenberg, M. — <em>Dominion of the Eye</em>. Cambridge, 1997."]},
-  ponte:{name:"Ponte Vecchio",roman:"il Ponte Vecchio",eyebrow:"the old bridge",
-    architect:"Taddeo Gaddi (attributed)",style:"Medieval segmental",year:"1345",
-    abstract:"A working commercial bridge across the Arno, continuously inhabited for nearly 700 years.",
+    speakerNote:"Use this one to make a point that's actually controversial in art history: the Renaissance wasn't a sudden 'aha' moment in 1419. Florence was already drifting back toward classical style decades earlier. Brunelleschi finished and codified the shift — he didn't invent it from nothing.",
+    references:["Trachtenberg, M. — <em>Dominion of the Eye: Urbanism, Art, and Power in Early Modern Florence</em>. Cambridge, 1997."]},
+
+  ponte:{name:"Ponte Vecchio",roman:"il Ponte Vecchio",eyebrow:"the bridge with the shops on it",architect:"Taddeo Gaddi (probably)",style:"Medieval",year:"1345",
+    abstract:"The famous bridge across the Arno with shops built right on top of it. It's been there continuously for almost 700 years and it's still functioning. Currently full of goldsmith stores, but it used to be butcher shops — they switched in 1593 because, well, the smell.",
     sections:[
-      {title:"Engineering",roman:"Ingegneria",items:[
-        "Three <b>segmental</b> (flattened) stone arches.",
-        "Constructed 1345 following the catastrophic flood of 1333.",
-        "Survived the great floods of 1557 and 1966.",
-        "The only Florentine bridge spared by retreating German forces in August 1944."]},
-      {title:"From butchers to goldsmiths",roman:"Dai macellai agli orafi",items:[
-        "Original shops housed butchers, tanners, and fishmongers.",
-        "In 1593, Grand Duke Ferdinando I banned the malodorous trades and replaced them with goldsmiths."]},
+      {title:"Engineering stuff",roman:"Ingegneria",items:[
+        "Three <b>segmental arches</b> — meaning the arches are flatter than half-circles. This made the bridge less steep and lets more water through during floods.",
+        "Built in 1345, right after a huge flood in 1333 destroyed the previous bridge.",
+        "It survived massive floods in 1557 and 1966.",
+        "In August 1944, retreating German soldiers blew up every bridge in Florence... except this one. Hitler reportedly ordered it spared. Nobody fully knows why."]},
+      {title:"From butchers to jewelers",roman:"Cambio di lavoro",items:[
+        "Original shops were butchers, tanners, and fish sellers. They threw waste directly into the river.",
+        "In 1593, the Grand Duke Ferdinando I had had enough of the stench (the Medici were crossing the bridge often using the Vasari Corridor above). He kicked out all the smelly trades and gave the shops to goldsmiths.",
+        "It's still goldsmiths today."]},
+      {title:"The Vasari Corridor",roman:"Corridoio Vasariano",items:[
+        "There's an enclosed elevated walkway running across the top of the shops on the south side.",
+        "Built in 5 months in 1565 by Giorgio Vasari, on orders from Cosimo I de' Medici, so the Medici could cross the city without mingling with regular people.",
+        "It runs about 1 km from Palazzo Vecchio to Palazzo Pitti.",
+        "Currently houses a chunk of the Uffizi self-portrait collection."]},
     ],
-    speakerNote:"Two unforgettable hooks: the 1944 wartime survival and the 1593 ordinance replacing butchers with goldsmiths.",
+    speakerNote:"Two stories from this building that ALWAYS land in a presentation: the 1944 WWII survival, and the 1593 butcher-to-goldsmith swap. Both are short, memorable, and weirdly humanize the architecture.",
     references:["Wilkins, D. G. — <em>The Ponte Vecchio</em>. Cambridge, 1985."]},
-  ospedale:{name:"Ospedale degli Innocenti",roman:"l'Ospedale degli Innocenti",eyebrow:"the inaugural monument",
-    architect:"Filippo Brunelleschi",style:"Early Renaissance",year:"1419—1427",
-    abstract:"The first complete realisation of Renaissance architectural principles. Brunelleschi's nine-bay loggia codified the round Roman arch on Corinthian column with horizontal cornice — a vocabulary that would dominate Western architecture for four centuries.",
+
+  ospedale:{name:"Ospedale degli Innocenti",roman:"l'Ospedale degli Innocenti",eyebrow:"where Renaissance architecture officially starts",architect:"Filippo Brunelleschi",style:"Early Renaissance",year:"1419—1427",
+    abstract:"This building is the one that's traditionally called the 'first Renaissance building.' It's a foundling hospital (an orphanage) with a nine-arch porch on the front. After about 900 years of Gothic dominance in Europe, Brunelleschi suddenly drops a building that looks like ancient Rome — round arches, slim columns with Corinthian capitals, perfectly horizontal lines. Everyone copied this for the next 400 years.",
     sections:[
-      {title:"Program and significance",roman:"Programma",items:[
-        "Commissioned in 1419 by the Arte della Seta (silk weavers' guild).",
-        "Function: foundling hospital — among the first secular institutions in Europe for abandoned children.",
-        "Architecturally: the first complete return to classical Roman principles after nine centuries of Gothic dominance."]},
-      {title:"Classical elements",roman:"Elementi classici",items:[
-        "<b>Round Roman arches</b> on slender <b>Corinthian columns</b>.",
-        "<b>Unbroken horizontal cornice</b> unifying the entire facade.",
-        "<b>Pietra serena</b> trim against white plaster.",
-        "<b>Harmonic proportions:</b> arch span equals column height — deliberate musical ratios."]},
-      {title:"Della Robbia tondi",roman:"Tondi invetriati",items:[
-        "Blue-glazed terracotta medallions above each arch, by Andrea della Robbia (1487).",
-        "Each depicts a swaddled infant.",
-        "Sculpture integrated into the architectural program — a Renaissance practice without medieval precedent."]},
+      {title:"What it actually was for",roman:"Funzione",items:[
+        "Commissioned in 1419 by the Silk Weavers' Guild (Arte della Seta).",
+        "A foundling hospital — basically a place where mothers could anonymously leave babies they couldn't care for, and the institution would raise them. One of the first secular institutions in Europe set up for this purpose.",
+        "There was a little revolving door (the 'wheel') where babies could be placed without the mother being seen. It was in use until 1875."]},
+      {title:"Why it changed everything",roman:"Innovazioni",items:[
+        "<b>Round Roman arches</b> instead of Gothic pointed ones. This is the whole game, right here.",
+        "<b>Thin Corinthian columns</b> made of gray sandstone (pietra serena) — the most ornate of the three classical orders.",
+        "<b>Unbroken horizontal cornice</b> running across the whole top. Gothic loved vertical lines; Brunelleschi went horizontal.",
+        "<b>The arch span equals the column height in a 1:1 ratio.</b> Brunelleschi was obsessed with musical proportions — same ratios that make harmonious chords."]},
+      {title:"The blue and white medallions",roman:"Tondi della Robbia",items:[
+        "Those round blue terracotta circles above each arch (with a white swaddled baby in each) were added in 1487 by Andrea della Robbia.",
+        "Glazed terracotta was the hot new medium — it didn't fade in weather like paint did.",
+        "Each one shows a wrapped infant, which is on-the-nose appropriate for a foundling hospital.",
+        "This is one of the first times sculpture is built into the architecture as part of the design, not added after — a Renaissance habit that becomes standard."]},
     ],
-    pullquote:{text:"Beauty is the harmony of all the parts, fitted together with such proportion that nothing could be added, diminished, or altered, but for the worse.",attr:"— L. B. Alberti, De re aedificatoria"},
-    speakerNote:"Present this paired with Santa Croce. The contrast — round arches on classical columns versus pointed arches with vertical thrust — is the strongest argument for what 'Renaissance architecture' denotes.",
+    pullquote:{text:"Beauty is the harmony of all the parts, fitted together with such proportion that nothing could be added, diminished, or altered, but for the worse.",attr:"— Alberti (a few decades later, putting Brunelleschi's instincts into words)"},
+    speakerNote:"This is THE building to compare directly to Santa Croce, which was built 125 years earlier. Show them side by side and the entire Gothic-to-Renaissance shift becomes obvious in 5 seconds.",
     references:["Battisti, E. — <em>Filippo Brunelleschi</em>. Electa, 1976."]},
-  smnovella:{name:"Santa Maria Novella (facade)",roman:"S. Maria Novella",eyebrow:"the volute as solution",
-    architect:"Leon Battista Alberti",style:"Early Renaissance",year:"facade c. 1456—1470",
-    abstract:"Alberti's facade resolves a longstanding problem — the visual mediation of a tall central nave and lower side aisles — by means of paired marble volutes.",
+
+  smnovella:{name:"Santa Maria Novella (facade)",roman:"S. Maria Novella",eyebrow:"Alberti's volute solution",architect:"Leon Battista Alberti",style:"Early Renaissance",year:"facade 1456—1470",
+    abstract:"Alberti finished off the front of a Dominican church here. The big deal: he solved a problem that had bugged architects for centuries — how do you make a classical-looking facade for a Gothic basilica when the central nave is way taller than the side aisles? His answer was big marble scrolls (called volutes) that bridge between the tall middle and short sides. After he did this, basically every Catholic church in Europe copied it.",
     sections:[
-      {title:"The problem and its resolution",roman:"Problema e soluzione",items:[
-        "The Gothic basilica plan produces an L-shaped silhouette resistant to classical composition.",
-        "Alberti introduces large paired <b>volutes</b> to mask the transition.",
-        "The volute solution becomes canonical: Vignola's Gesù in Rome (1568), template for Counter-Reformation facades."]},
-      {title:"Other innovations",roman:"Altre innovazioni",items:[
-        "A <b>triangular pediment</b> crowns the upper story — Roman temple-front on a Christian church.",
-        "Green-and-white <b>geometric marble inlay</b> echoes the Romanesque Baptistery.",
-        "Mathematically proportioned throughout."]},
+      {title:"The problem he was solving",roman:"Il problema",items:[
+        "A Gothic basilica is shaped like an L from the front — tall nave in the middle, lower side aisles flanking it. You can't put a classical Roman temple facade on something that shape.",
+        "Alberti adds two big <b>volutes</b> — those marble scroll shapes — that smoothly connect the tall center to the lower sides. Suddenly it reads as a unified rectangle.",
+        "Vignola copied this exactly for the Gesù church in Rome (1568), and every Counter-Reformation church facade after that follows the template. Alberti's design influenced church fronts for 400+ years."]},
+      {title:"Other clever stuff",roman:"Altre idee",items:[
+        "There's a big <b>triangular pediment</b> at the top — that's straight from Roman temples. First time anyone put a temple front on a Christian church facade.",
+        "The green-and-white marble pattern is deliberately copying the local Romanesque Baptistery. Alberti's saying: 'this is OUR classical heritage, not just ancient Rome.'",
+        "Every dimension on the facade resolves into simple math ratios. Alberti literally wrote a book (<em>De re aedificatoria</em>) saying beauty was mathematical, and then proved it here."]},
     ],
-    speakerNote:"Use this to introduce Alberti as Brunelleschi's intellectual successor — the theorist who codified the practice.",
+    speakerNote:"Most students skip Alberti because his buildings are less flashy than Brunelleschi's. But he's the THEORIST — the guy who wrote down WHY Renaissance architecture worked. Brunelleschi did it on instinct; Alberti made it teachable.",
     references:["Borsi, F. — <em>Leon Battista Alberti: Complete Edition</em>. Electa, 1989.","Tavernor, R. — <em>On Alberti and the Art of Building</em>. Yale, 1998."]},
-  santacroce:{name:"Basilica di Santa Croce",roman:"S. Croce",eyebrow:"the Gothic counterpoint",
-    architect:"Arnolfo di Cambio (attributed)",style:"Italian Gothic",year:"begun c. 1294",
-    abstract:"A Franciscan Gothic basilica of immense scale. As the most prominent Gothic monument in central Florence, Santa Croce constitutes the necessary stylistic counterpoint to the early Renaissance buildings.",
+
+  santacroce:{name:"Basilica di Santa Croce",roman:"S. Croce",eyebrow:"the Gothic comparison piece",architect:"Arnolfo di Cambio (probably)",style:"Italian Gothic",year:"started around 1294",
+    abstract:"A huge Franciscan church in Gothic style. You'll want to use this one to compare directly to the Renaissance buildings — it's the same scale and seriousness, just built 125 years earlier in the older style. Also: a bunch of really famous dead Italians are buried here, including Michelangelo, Galileo, and Machiavelli.",
     sections:[
-      {title:"Gothic features",roman:"Caratteri gotici",items:[
-        "<b>Pointed arches</b> on all windows and doors.",
-        "<b>Pronounced vertical thrust</b> in the elevation.",
-        "<b>Stained glass</b> in the rose window.",
-        "<b>Basilica plan</b> with long nave and side aisles."]},
+      {title:"How to spot Gothic",roman:"Caratteri gotici",items:[
+        "<b>Pointed arches</b> on every window and door. This is the #1 visual giveaway of Gothic vs Renaissance.",
+        "Everything pulls your eye <em>upward</em> — the proportions are stretched vertically, the windows are tall and narrow.",
+        "Big rose window in the front, full of stained glass.",
+        "Long thin basilica plan with side aisles, very different from the centralized plans Renaissance architects preferred."]},
       {title:"The Pazzi Chapel",roman:"Cappella dei Pazzi",items:[
-        "Within the cloister: a small chapel by Brunelleschi (c. 1429—1461).",
-        "A perfectly proportioned Renaissance interior set within a Gothic monastery.",
-        "Santa Croce and its Pazzi Chapel make the architectural argument of the Renaissance in a single visit."]},
-      {title:"A Florentine pantheon",roman:"Pantheon fiorentino",items:[
-        "Burial place of Michelangelo, Galileo, Machiavelli, Rossini."]},
+        "Hidden in the cloister behind Santa Croce there's a small chapel designed by Brunelleschi himself (around 1429—1461).",
+        "It's a perfect tiny Renaissance interior dropped inside a Gothic monastery.",
+        "Together, Santa Croce + Pazzi Chapel basically make the entire Gothic-vs-Renaissance argument in one location."]},
+      {title:"Who's buried here",roman:"Tombe famose",items:[
+        "Michelangelo (1564).",
+        "Galileo Galilei (1642).",
+        "Machiavelli (1527).",
+        "Rossini (the composer, 1868).",
+        "It's kind of the Italian Westminster Abbey."]},
     ],
-    speakerNote:"Pair Santa Croce directly with the Ospedale degli Innocenti. The contrast is the entire argument.",
+    speakerNote:"Pair this directly with the Ospedale degli Innocenti. Show one right after the other. The contrast between pointed vs round arches, vertical vs horizontal feel — it makes the style shift obvious without you having to explain it.",
     references:["Trachtenberg, M. — <em>Building in Time</em>. Yale, 2010."]},
-  pitti:{name:"Palazzo Pitti",roman:"il Palazzo Pitti",eyebrow:"private palace as fortress",
-    architect:"Luca Fancelli (attrib. Brunelleschi design)",style:"Renaissance · heavily rusticated",year:"begun 1458",
-    abstract:"A private palace of unprecedented scale, begun by the Pitti family explicitly to exceed Medici precedent.",
+
+  pitti:{name:"Palazzo Pitti",roman:"il Palazzo Pitti",eyebrow:"a private palace pretending to be a fortress",architect:"Luca Fancelli (maybe designed by Brunelleschi)",style:"Renaissance, heavily rusticated",year:"started 1458",
+    abstract:"Originally a private home for the Pitti family, who hated the Medici and wanted to build something bigger than the Medici palace as a power move. They went bankrupt before finishing it. Then the Medici bought it (1549), and then proceeded to expand it to nearly double the size. So in the end the Medici did win.",
     sections:[
-      {title:"Origins and expansion",roman:"Origini",items:[
-        "Begun 1458 by Luca Pitti, banker and political rival of the Medici.",
-        "Original design attributed to Brunelleschi; executed by Luca Fancelli.",
-        "The Pitti family went bankrupt; the Medici acquired the palace in 1549."]},
-      {title:"Architectural argument",roman:"Argomento",items:[
-        "<b>Massive rusticated stonework</b> (<em>bugnato a punta di diamante</em>).",
-        "Three stories of round-arched windows at unprecedented domestic scale.",
-        "Behind the palace, the <b>Boboli Gardens</b> — first formal Italian garden, model for Versailles."]},
+      {title:"The whole drama",roman:"La storia",items:[
+        "Begun 1458 by Luca Pitti — a Florentine banker who was rivals with the Medici family.",
+        "The original design might have been by Brunelleschi, but it was executed by Luca Fancelli after Brunelleschi died.",
+        "The Pitti family ran out of money before it was done.",
+        "Cosimo I de' Medici bought it in 1549. The Medici later more than doubled the size of the facade. The current building you see is mostly Medici expansion, not original Pitti."]},
+      {title:"What to notice",roman:"Caratteri",items:[
+        "<b>Massive rough-cut stone blocks</b> (called <em>bugnato a punta di diamante</em>) — way more aggressive than even Palazzo Vecchio's rustication. Every block sticks out from the wall.",
+        "Three stories of huge round-arched windows. The scale is absurd for a private home — it's like someone built a fortress and decided to live in it.",
+        "Behind the building are the <b>Boboli Gardens</b>, which are basically the first formal Italian garden ever made. They were the template for Versailles and every other big European royal garden after."]},
     ],
-    speakerNote:"Pitti is the inflection point at which Renaissance architecture begins to serve dynastic rather than republican purposes.",
+    speakerNote:"Pitti is the moment Renaissance architecture stops being about civic pride and starts being about dynastic show-off. Use it to talk about how the Medici turned Florence's republican values into private spectacle.",
     references:["Lensi-Orlandi, G. — <em>Il Palazzo Pitti</em>. Vallecchi, 1969."]},
-  medici:{name:"Palazzo Medici-Riccardi",roman:"Palazzo Medici",eyebrow:"prototypical Renaissance palace",
-    architect:"Michelozzo di Bartolomeo",style:"Early Renaissance",year:"1444—1484",
-    abstract:"Michelozzo's palace for Cosimo de' Medici is the prototype of the Renaissance domestic palace.",
+
+  medici:{name:"Palazzo Medici-Riccardi",roman:"Palazzo Medici",eyebrow:"the template every other Renaissance palace copied",architect:"Michelozzo di Bartolomeo",style:"Early Renaissance",year:"1444—1484",
+    abstract:"Michelozzo built this for Cosimo de' Medici, and it became THE model for what a Renaissance city palace looks like. Cosimo had actually asked Brunelleschi to design it first — Brunelleschi made a wooden model, Cosimo took one look and said 'too fancy, are you trying to get me killed?' (Florence was nominally still a republic and looking too royal was politically dangerous). So Cosimo went with Michelozzo and a more modest design instead.",
     sections:[
-      {title:"Cosimo's commission",roman:"Commissione di Cosimo",items:[
-        "Cosimo originally engaged Brunelleschi, who produced a model.",
-        "Cosimo rejected Brunelleschi's design as too grand — politically incautious.",
-        "Commission transferred to Michelozzo, who produced the present, more measured design."]},
-      {title:"Innovations",roman:"Innovazioni",items:[
-        "<b>Graduated rustication:</b> heavy <em>bugnato</em> below, smoother middle, smooth ashlar above.",
-        "<b>Heavy projecting cornice</b> (<em>cornicione</em>) caps the building.",
-        "<b>Bifore windows</b> march in regular rhythm across each upper story.",
-        "Internal courtyard with Corinthian arcade — modeled on Brunelleschi's Ospedale."]},
+      {title:"The whole 'too grand' story",roman:"Storia",items:[
+        "Cosimo first hired Brunelleschi. Brunelleschi made a model that was supposedly stunning.",
+        "Cosimo rejected it as too showy — bad PR for a 'first citizen' in a republic.",
+        "Brunelleschi was so insulted he allegedly destroyed his own model in front of Cosimo and stormed out.",
+        "Michelozzo got the job. His design is more restrained — but still ended up becoming the prototype everyone else followed."]},
+      {title:"The clever wall design",roman:"Le mura",items:[
+        "<b>Three different stone textures, one per story:</b> super rough rusticated stone on the ground floor, smoother stone in the middle, totally smooth on the top.",
+        "<b>Ground floor:</b> looks like a fortress (defense + 'I'm an important person').",
+        "<b>Piano nobile</b> (middle floor): smoother, more refined. This is where the family actually lived and entertained guests.",
+        "<b>Top floor:</b> smooth and plain. This is where servants and storage went.",
+        "So the wall texture literally tells you the social hierarchy of who's inside."]},
+      {title:"Other features",roman:"Altri elementi",items:[
+        "Heavy projecting <b>cornicione</b> (cornice) at the top — this becomes mandatory on every Renaissance palace after this. Throws rainwater off the walls and visually 'caps' the building.",
+        "<b>Bifore windows</b> (paired arched windows) on the upper floors, all lined up in a strict grid. The opposite of irregular medieval window placement.",
+        "Internal courtyard with a Corinthian column arcade — basically copied straight from Brunelleschi's Ospedale loggia."]},
     ],
-    speakerNote:"Use Palazzo Medici as the moment the Renaissance palace becomes a transferable type.",
+    speakerNote:"This is the moment Renaissance design becomes a TYPE — a transferable formula. Every later Florentine palace (Strozzi, Rucellai, Pitti) is essentially a remix of this one.",
     references:["Hyman, I. — <em>Fifteenth Century Florentine Studies</em>. Garland, 1977."]},
+
+  // ============ ROMA ============
+  colosseum:{name:"Colosseo · The Colosseum",roman:"Amphitheatrum Flavium",eyebrow:"giant ancient sports stadium",
+    architect:"unknown (imperial commission)",style:"Roman Imperial",year:"72—80 AD",
+    abstract:"The biggest amphitheater the ancient world ever built. Held 50,000—80,000 people for gladiator fights, animal hunts, public executions, and occasionally flooded for staged naval battles. Renaissance architects came to Rome to measure it, and what they learned from it (especially how to stack different classical column orders on top of each other) became the visual vocabulary of the entire Renaissance.",
+    sections:[
+      {title:"The scale and the build",roman:"Costruzione",items:[
+        "Construction started under Emperor Vespasian in 72 AD. Inaugurated by his son Titus in 80 AD with 100 straight days of games.",
+        "Oval-shaped: 189 m long, 156 m wide, 48 m tall.",
+        "Built on top of a lake that Emperor Nero had drained for his private palace gardens — deliberately, as a gesture of giving the land 'back to the people.'",
+        "Used about 100,000 cubic meters of travertine stone, held together with 300 tons of iron clamps. (The iron got pried out and stolen during the Middle Ages, which is why the stone has those weird gouge marks all over.)"]},
+      {title:"The stacked column orders",roman:"Tre Ordini",items:[
+        "Four tiers tall. Each tier uses a different classical column style:",
+        "<b>Bottom:</b> Doric (heaviest, plainest).",
+        "<b>Middle:</b> Ionic (with the little spiral capitals).",
+        "<b>Upper:</b> Corinthian (with acanthus leaf capitals).",
+        "<b>Top attic:</b> Corinthian pilasters with windows.",
+        "Putting the 'heaviest' style at the bottom and the 'lightest' at the top — this becomes the iron rule of Renaissance design. Brunelleschi and Alberti both studied this firsthand in Rome."]},
+      {title:"Why half of it is missing",roman:"Le rovine",items:[
+        "From the Middle Ages through the Renaissance, people quarried it for building stone — much of St. Peter's Basilica is literally made of recycled Colosseum.",
+        "Earthquakes in 847 and 1349 collapsed the southern outer ring.",
+        "In 1749 Pope Benedict XIV declared it a sacred Christian site (claiming early martyrs had died there) and that's what finally stopped the quarrying."]},
+    ],
+    pullquote:{text:"As long as the Colosseum stands, Rome shall stand; when the Colosseum falls, Rome shall fall; and when Rome falls, the world shall fall.",attr:"— attributed to the Venerable Bede, around 700 AD"},
+    speakerNote:"This is the bridge between Rome and Florence in your presentation. The Renaissance architects didn't invent classical style — they came HERE, sketched these arches and columns, and brought it home. The Colosseum is essentially the source code for everything else in this survey.",
+    references:["Hopkins, K. &amp; Beard, M. — <em>The Colosseum</em>. Harvard, 2005.","Coarelli, F. — <em>The Colosseum</em>. Getty, 2001."]},
+
+  pantheon:{name:"Pantheon · Temple of All Gods",roman:"Pantheon",eyebrow:"the dome that started everything",
+    architect:"unknown (built under Emperor Hadrian)",style:"Roman Imperial",year:"118—128 AD",
+    abstract:"The best-preserved building from ancient Rome and probably the single most influential building in Western architecture history. Its dome held the world record for largest dome for 1,300 years until Brunelleschi's Florence cathedral finally beat it. Even today, it's still the largest unreinforced concrete dome ever made. Every famous domed building you've ever heard of — Florence cathedral, St. Peter's, the Capitol building in DC, the Jefferson Memorial — they're all descendants of this one.",
+    sections:[
+      {title:"The dome itself",roman:"La cupola",items:[
+        "43.3 m across (143 feet). The interior is geometrically a perfect sphere — height equals diameter exactly.",
+        "Made of <b>unreinforced concrete</b>. No steel rebar, no metal anywhere. Just concrete that's progressively lighter as the dome rises: heavy travertine aggregate at the base, tufa in the middle, lightweight pumice at the top.",
+        "5 rings of <b>coffers</b> (recessed sunken panels). 28 coffers per ring. They make the dome lighter AND they look gorgeous.",
+        "Still the largest unreinforced concrete dome ever built. Nobody has matched this in 1,900 years."]},
+      {title:"The oculus",roman:"L'oculo",items:[
+        "The 9-meter circular hole at the top of the dome. It's open to the sky. No glass, no cover, nothing.",
+        "When it rains, water just falls in. There are drainage holes in the marble floor below.",
+        "On April 21 (Rome's traditional founding date), at exactly noon, a perfectly aligned beam of sunlight enters the oculus and hits the entrance. Historians argue about whether this was intentional, but it's pretty hard to believe it wasn't."]},
+      {title:"Why it matters for the Renaissance",roman:"Eredità",items:[
+        "Brunelleschi traveled to Rome with Donatello (yes, that Donatello) sometime around 1402—1410 to study Roman ruins. The Pantheon was their main subject.",
+        "When Brunelleschi designed the Florence cathedral dome 20 years later, he was directly trying to top this one.",
+        "Raphael is buried inside. It became the unofficial pantheon (literally) of Renaissance artistic genius."]},
+    ],
+    pullquote:{text:"The most perfect building in Rome.",attr:"— Michelangelo (reportedly)"},
+    speakerNote:"If your audience asks 'where did Brunelleschi's dome come from?' the answer is the Pantheon. Brunelleschi and Donatello literally measured this building as young men, trying to figure out how the Romans pulled it off. Use this as the connector between your Rome and Florence sections.",
+    references:["MacDonald, W. L. — <em>The Pantheon: Design, Meaning, and Progeny</em>. Harvard, 1976.","Marder, T. &amp; Wilson Jones, M. — <em>The Pantheon: From Antiquity to the Present</em>. Cambridge, 2015."]},
+
+  stpeters:{name:"Basilica di San Pietro · St. Peter's Basilica",roman:"Basilica Sancti Petri",eyebrow:"the biggest church in the world",
+    architect:"Bramante · Michelangelo · Maderno · Bernini",style:"High Renaissance / Baroque",year:"1506—1626 (Bernini's piazza done 1667)",
+    abstract:"The biggest church in the world and basically the grand finale of the entire Renaissance. Took 120 years to build and involved a literal who's-who of Renaissance superstars — Bramante started it, Michelangelo designed the dome, Maderno did the front, Bernini wrapped it all up with that famous oval colonnade. If you're presenting on Renaissance architecture, this is your ending point.",
+    sections:[
+      {title:"A century of architects",roman:"Cento anni di architetti",items:[
+        "<b>1506:</b> Pope Julius II hires Bramante to start over (the old basilica on this site was crumbling).",
+        "<b>1547:</b> Michelangelo (age 72!) takes over. Simplifies the design and works on the dome until his death.",
+        "<b>1590:</b> Della Porta and Fontana finish the dome based on Michelangelo's plans.",
+        "<b>1607—1626:</b> Maderno extends the nave to make it a Latin cross shape (instead of Michelangelo's Greek cross), and builds the giant facade.",
+        "<b>1656—1667:</b> Bernini designs the curving oval piazza out front, the iconic 'embracing arms.'"]},
+      {title:"Michelangelo's dome",roman:"La cupola",items:[
+        "Diameter: 42.5 m. Height to top of cross: 136.6 m — still the tallest dome in the world.",
+        "Michelangelo deliberately modeled it on Brunelleschi's Florence cathedral dome. (Michelangelo was Florentine — he grew up looking at the Duomo.)",
+        "<b>Double-shell construction</b>, just like Brunelleschi's. There's an inner load-bearing shell and an outer protective shell with passages between them.",
+        "Has 16 ribs (Florence has 8). Slightly pointed profile, again echoing the Florence design.",
+        "Michelangelo on this dome: 'I will make her sister, larger, yes, but not more beautiful.' (Referring to Florence's Duomo as the 'sister' he was paying tribute to.)"]},
+      {title:"Bernini's piazza",roman:"La piazza",items:[
+        "<b>284 columns</b> and <b>88 pilasters</b> arranged in 4 deep rows around an oval piazza.",
+        "<b>140 saint statues</b> stand on top of the entablature. Each one is 3.2 m tall and was carved by Bernini's students.",
+        "Bernini said the curving arms were meant to look like 'the maternal arms of the Church' embracing the faithful walking up.",
+        "The Egyptian obelisk in the center is actually 3,500 years old — Emperor Caligula brought it to Rome from Heliopolis in 37 AD. In 1586 Domenico Fontana moved it here using 900 men and 140 horses over 4 months. It was a huge engineering event of the Renaissance."]},
+    ],
+    pullquote:{text:"I will make her sister, larger, yes, but not more beautiful.",attr:"— Michelangelo on St. Peter's dome, referring to Florence's cathedral as the 'sister'"},
+    speakerNote:"This is your closing slide. Everything Florence invented — domes, classical orders, mathematical proportion — comes together here at maximum scale. The Michelangelo quote is real and it's perfect: a Florentine architect, working in Rome, designing the biggest dome ever, and openly bowing to Brunelleschi.",
+    references:["Millon, H. &amp; Lampugnani, V. — <em>The Renaissance from Brunelleschi to Michelangelo</em>. Bompiani, 1994.","Connors, J. — <em>Bernini's Saint Peter's</em>. Cambridge, 1996."]},
 };
 
 // ============================================================
@@ -2177,6 +3609,10 @@ const TARGETS = {
   santacroce:{pos:new THREE.Vector3(56,14,4),look:new THREE.Vector3(40,9,-10)},
   pitti:{pos:new THREE.Vector3(-10,18,-72),look:new THREE.Vector3(-10,11,-92)},
   medici:{pos:new THREE.Vector3(36,12,44),look:new THREE.Vector3(22,9,32)},
+  // Rome targets — z values are offset by romaGroup.position.z (280)
+  colosseum:{pos:new THREE.Vector3(-40,20,295),look:new THREE.Vector3(-40,8,270)},
+  pantheon:{pos:new THREE.Vector3(35,18,335),look:new THREE.Vector3(35,12,310)},
+  stpeters:{pos:new THREE.Vector3(0,28,390),look:new THREE.Vector3(0,18,340)},
 };
 let camAnim=null;
 function focusTarget(key){
@@ -2201,18 +3637,80 @@ function focusTarget(key){
 document.querySelectorAll('#tourList li[data-target]').forEach(li=>li.addEventListener('click',()=>focusTarget(li.dataset.target)));
 
 let autoTour=false,autoIdx=0,autoTimer=null;
-const tourOrder=['duomo','campanile','baptistery','palazzo','loggia','ospedale','smnovella','medici','ponte','santacroce','pitti'];
+const tourOrderFI=['duomo','campanile','baptistery','palazzo','loggia','ospedale','smnovella','medici','ponte','santacroce','pitti'];
+const tourOrderRO=['colosseum','pantheon','stpeters'];
+function currentTourOrder(){return currentCity==='roma'?tourOrderRO:tourOrderFI}
 document.getElementById('presentBtn').addEventListener('click',()=>{
   autoTour=!autoTour;
   const btn=document.getElementById('presentBtn');
   if(autoTour){
-    btn.textContent='■ Stop'; autoIdx=0; focusTarget(tourOrder[0]);
-    autoTimer=setInterval(()=>{autoIdx=(autoIdx+1)%tourOrder.length; focusTarget(tourOrder[autoIdx])},7000);
+    const order = currentTourOrder();
+    btn.textContent='■ Stop'; autoIdx=0; focusTarget(order[0]);
+    autoTimer=setInterval(()=>{
+      const o = currentTourOrder();
+      autoIdx=(autoIdx+1)%o.length; focusTarget(o[autoIdx]);
+    },7000);
   } else {
     btn.textContent='▸ Survey'; clearInterval(autoTimer);
     document.querySelectorAll('#tourList li').forEach(li=>li.classList.remove('active'));
   }
 });
+
+// === CITY FAST-TRAVEL — both cities always visible, this just flies you there ===
+function switchCity(city, animate=true){
+  currentCity = city;
+  document.body.setAttribute('data-city', city);
+  // Update masthead
+  if(city === 'roma'){
+    document.getElementById('cityTitle').textContent = 'Roma';
+    document.getElementById('citySubtitle').textContent = 'Imperial &amp; Christian Rome';
+  } else {
+    document.getElementById('cityTitle').textContent = 'Firenze';
+    document.getElementById('citySubtitle').textContent = 'Renaissance Florence, c. 1490';
+  }
+  document.querySelectorAll('.city-btn').forEach(b=>b.classList.toggle('active', b.dataset.city===city));
+  // Fly the camera there
+  if(animate){
+    if(pointerLocked) document.exitPointerLock();
+    flyMode = true;
+    const targetPos = city==='roma' ? new THREE.Vector3(0,30,370) : new THREE.Vector3(-30,14,44);
+    const lookAt = city==='roma' ? new THREE.Vector3(0,15,290) : new THREE.Vector3(0,8,0);
+    const sp=camera.position.clone(), t0=performance.now(), dur=1800;
+    const dir=new THREE.Vector3().subVectors(lookAt,targetPos).normalize();
+    const tYaw=Math.atan2(-dir.x,-dir.z), tPitch=Math.asin(dir.y);
+    const sYaw=yaw, sPitch=pitch;
+    let dyaw=tYaw-sYaw; while(dyaw>Math.PI) dyaw-=Math.PI*2; while(dyaw<-Math.PI) dyaw+=Math.PI*2;
+    const dpitch=tPitch-sPitch;
+    velocity.set(0,0,0);
+    camAnim=(now)=>{
+      const t1=Math.min(1,(now-t0)/dur), e=t1<.5?2*t1*t1:1-Math.pow(-2*t1+2,2)/2;
+      camera.position.lerpVectors(sp,targetPos,e);
+      yaw=sYaw+dyaw*e; pitch=sPitch+dpitch*e;
+      if(t1>=1) camAnim=null;
+    };
+  }
+}
+document.querySelectorAll('.city-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>switchCity(btn.dataset.city, true));
+});
+
+// Auto-update currentCity based on camera position (for "you are in X" UI feedback)
+function updateCurrentCity(){
+  const inRoma = camera.position.z > 180;
+  const newCity = inRoma ? 'roma' : 'firenze';
+  if(newCity !== currentCity){
+    currentCity = newCity;
+    document.body.setAttribute('data-city', newCity);
+    if(newCity === 'roma'){
+      document.getElementById('cityTitle').textContent = 'Roma';
+      document.getElementById('citySubtitle').textContent = 'Imperial &amp; Christian Rome';
+    } else {
+      document.getElementById('cityTitle').textContent = 'Firenze';
+      document.getElementById('citySubtitle').textContent = 'Renaissance Florence, c. 1490';
+    }
+    document.querySelectorAll('.city-btn').forEach(b=>b.classList.toggle('active', b.dataset.city===newCity));
+  }
+}
 document.getElementById('resetBtn').addEventListener('click',()=>{
   if(pointerLocked) document.exitPointerLock();
   flyMode = true;
@@ -2250,6 +3748,7 @@ function tick(){
   if(!camAnim){
     const sprint = keys['ShiftLeft']||keys['ShiftRight'];
     const maxSp = sprint?SPRINT_SPEED:MAX_SPEED;
+    const accel = sprint ? ACCEL * 2.4 : ACCEL;
     _move.set(0,0,0);
     if(keys['KeyW']||keys['ArrowUp']) _move.z-=1;
     if(keys['KeyS']||keys['ArrowDown']) _move.z+=1;
@@ -2264,21 +3763,49 @@ function tick(){
       _move.normalize();
       const cY=Math.cos(yaw), sY=Math.sin(yaw);
       const wx=_move.x*cY+_move.z*sY, wz=-_move.x*sY+_move.z*cY;
-      velocity.x += wx*ACCEL*dt; velocity.z += wz*ACCEL*dt;
+      velocity.x += wx*accel*dt; velocity.z += wz*accel*dt;
     }
-    if(flyMode) velocity.y += yVel*ACCEL*dt;
+    if(flyMode) velocity.y += yVel*accel*dt;
     else velocity.y = 0;
     velocity.multiplyScalar(Math.max(0,1-FRICTION*dt));
     const horiz=Math.hypot(velocity.x,velocity.z);
     if(horiz>maxSp){velocity.x*=maxSp/horiz; velocity.z*=maxSp/horiz}
     if(Math.abs(velocity.y)>maxSp) velocity.y=Math.sign(velocity.y)*maxSp;
     camera.position.addScaledVector(velocity,dt);
+
+    // === COLLISION CHECK ===
+    // Don't apply collision when inside interiors (y < -30) — interior walls handled separately
+    if(camera.position.y > -30){
+      for(const c of colliders){
+        if(camera.position.y < c.minY - 0.5 || camera.position.y > c.maxY + 0.5) continue;
+        const dx = camera.position.x - c.x;
+        const dz = camera.position.z - c.z;
+        const d2 = dx*dx + dz*dz;
+        if(d2 < c.r2){
+          // Push out of cylinder
+          const d = Math.sqrt(d2) || 0.001;
+          const push = c.r - d + 0.05;
+          camera.position.x += (dx/d) * push;
+          camera.position.z += (dz/d) * push;
+          // Kill velocity into the wall
+          const nVx = dx/d, nVz = dz/d;
+          const dot = velocity.x*nVx + velocity.z*nVz;
+          if(dot < 0){
+            velocity.x -= dot * nVx;
+            velocity.z -= dot * nVz;
+          }
+        }
+      }
+    }
+
     if(flyMode){
-      camera.position.y = Math.max(0.6,Math.min(75,camera.position.y));
+      camera.position.y = Math.max(-75,Math.min(75,camera.position.y));
     } else {
       const moving = velocity.lengthSq() > 0.5;
       const bob = moving ? Math.sin(now*0.012) * 0.05 : 0;
-      camera.position.y = EYE_HEIGHT + bob;
+      // Allow walking inside interiors at y=-50 too
+      const refY = camera.position.y < -30 ? -50 : 0;
+      camera.position.y = refY + EYE_HEIGHT + bob;
     }
   }
   camera.rotation.set(pitch,yaw,0);
@@ -2303,6 +3830,7 @@ function tick(){
   hintTimer += dt;
   if(hintTimer > 0.5) updateHint();
   updateTargeting();
+  updateCurrentCity();
   renderer.render(scene,camera);
   requestAnimationFrame(tick);
 }
@@ -2317,4 +3845,4 @@ setTimeout(()=>{
 tick();
 </script>
 </body>
-</html>
+</html>t
